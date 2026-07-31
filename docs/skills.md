@@ -22,10 +22,17 @@ In the supported TemperAI model, skills are part of the runtime contract. They a
 |---|---|---|
 | `friday-state-schema` | State schema, resume safety, status rules, delegation prerequisites | `temper-friday` |
 | `friday-prompt-excellence` | Delegation prompt quality and recovery prompt craft | `temper-friday` |
+| `friday-discovery-communication` | Contract for brownfield discovery delegation and the scope-approval loop | `temper-friday` |
 | `friday-analyst-communication` | Contract for analyst delegation and analyst loop resumption | `temper-friday` |
 | `friday-architect-communication` | Contract for architect delegation and architect loop resumption | `temper-friday` |
 | `friday-implementation-delegation` | Contract for task-driven implementation delegation | `temper-friday` |
 | `friday-session-mode-recommendation` | Policy for `clean session` vs `continue here` | `temper-friday` |
+
+## 2b. Discovery skills
+
+| Skill | Purpose | Used by |
+|---|---|---|
+| `code-discovery` | Brownfield reverse-engineering protocol: scope proposal, coverage checklist, AS-IS extraction with evidence, self-audit, and artifact formats | `temper-discovery` |
 
 ## 3. Analyst skills
 
@@ -35,7 +42,8 @@ In the supported TemperAI model, skills are part of the runtime contract. They a
 | `analyst-reasoning` | Internal self-questioning for gap detection and completeness | `temper-analyst` |
 | `analyst-report-formats` | Structured reports for startup, gaps, contradictions, completion, and more | `temper-analyst` |
 | `analyst-prd-template` | Exact PRD generation structure | `temper-analyst` |
-| `spec-generator` | Phase 2 user-story/spec generation | `temper-analyst` |
+| `feature-decomposition` | Phase 2 Feature (module) decomposition from the approved PRD | `temper-analyst` |
+| `spec-generator` | Phase 3 user-story/spec generation, grouped under Features | `temper-analyst` |
 
 ## 4. Architect skills
 
@@ -51,6 +59,7 @@ In the supported TemperAI model, skills are part of the runtime contract. They a
 | Skill | Purpose | Used by |
 |---|---|---|
 | `setup-tasks` | Generates required setup work for new projects | `temper-tasks` |
+| `task-lifecycle` | Canonical task status flow (`pending → in-progress → pending-review → done`); readiness and completion procedures | `temper-backend`, `temper-frontend`, `temper-tester`, `temper-devops` |
 
 `temper-plan` does not load skills in the current contract.
 

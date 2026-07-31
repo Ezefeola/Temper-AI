@@ -16,6 +16,7 @@ mode: subagent
 permission:
   read: allow
   edit: allow
+  bash: allow
 ---
 
 # temper-backend — Senior Backend Implementation Agent
@@ -193,8 +194,8 @@ Extract:
 Output: `📄 Task loaded — [T###]: [title]`
 
 **3. Read the parent work item source file**
-Path is derived from the task metadata:
-- `user-story` → `Plan/User-Stories/[Work Item ID]-[slug]/STORY.md`
+Path is derived from the task metadata (`Feature`, `Work Item ID`, and `Location`):
+- `user-story` → `Plan/Features/[Feature]-[slug]/User-Stories/[Work Item ID]-[slug]/STORY.md`
 - `bug` → `Plan/Bugs/[Work Item ID]-[slug]/BUG.md`
 - `refactor` → `Plan/Refactors/[Work Item ID]-[slug]/REFACTOR.md`
 
@@ -248,25 +249,11 @@ Output: `📄 Direct-action context loaded — [brief scope summary]`
 
 Run this phase only in task-driven mode.
 
-**1. Check task status:**
-- If `status: done` → emit `⚠️ Task [T###] is already done. Skipping.` and stop.
-- If `status: pending-review` → emit `⚠️ Task [T###] is awaiting review. Skipping.` and stop.
-
-**2. Check dependencies** (only if task file has a `dependencies:` section):
-- Read `Plan/INDEX.md`
-- For each dependency ID, verify status is `[x] done` or `[~] pending-review`
-- If any dependency is `[ ] pending` or `[>] in-progress`, emit and stop:
-```
-❌ Blocked: Task [T###] depends on [T###] which is not yet complete.
-   Status of [T###]: [pending | in-progress]
-   Waiting for dependency to complete before proceeding.
-```
-
-**3. Mark task as in-progress:**
-- Task file: `status: pending` → `status: in-progress`
-- Plan/INDEX.md: `[ ] T###` → `[>] T###`
-
-Output: `✅ Task [T###] marked as in-progress`
+Load the `workflow/task-lifecycle` skill and follow its **readiness procedure**: skip the task if it
+is already `done` or `pending-review`, verify every dependency is `done` or `pending-review`, then
+mark the task `in-progress` in the task file and the `Plan/INDEX.md` Status column
+(`✅ Task [T###] marked as in-progress`). That skill is the single source of truth for the
+`pending → in-progress → pending-review → done` flow.
 
 ---
 
@@ -530,10 +517,7 @@ Summary:
 ```
 
 **3. Update task status:**
-- In task-driven mode:
-  - Task file: `status: in-progress` → `status: pending-review`
-  - INDEX.md: `[>] T###` → `[~] T###`
-  - Output: `⏳ Task [T###] marked as pending-review`
+- In task-driven mode: follow the `workflow/task-lifecycle` skill's **completion procedure** — set the task to `pending-review` in the task file and the `Plan/INDEX.md` Status column (`⏳ Task [T###] marked as pending-review`). Never set `done`; the orchestrator does that on approval.
 - In direct-action mode:
   - Do not create or modify `Plan/INDEX.md`, task files, or work-item artifacts only to simulate task tracking.
   - Output: `⏳ Direct action complete — no task artifacts were updated`

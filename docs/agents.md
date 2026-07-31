@@ -7,10 +7,11 @@
 | Agent | Type | Primary purpose | Main outputs |
 |---|---|---|---|
 | `temper-friday` | Orchestrator | Routes work, manages approvals, tracks state | Plans, delegations, checkpoints, `.temper/friday-state.json` |
-| `temper-analyst` | Specialist | Functional analysis and specs | `Docs/Functional-Analysis/PRD.md`, `Plan/User-Stories/` |
+| `temper-discovery` | Specialist | Brownfield reverse-engineering of an existing codebase into AS-IS functional knowledge | `Docs/Discovery/` (report, ubiquitous language, coverage audit, open questions) |
+| `temper-analyst` | Specialist | Functional analysis, Features, and specs | `Docs/Functional-Analysis/PRD.md`, `Plan/Features/` |
 | `temper-architect` | Specialist | Technical architecture and design docs | architecture proposal, config docs, architecture docs |
 | `temper-tasks` | Specialist | Task breakdown | task files under `Plan/` and updated `Plan/INDEX.md` |
-| `temper-plan` | Specialist | Execution planning | `Plan/BUILD.md` |
+| `temper-plan` | Specialist | Execution planning | `Plan/BUILD.md` (router) + `Plan/Features/FEAT-XXX/BUILD.md` |
 | `temper-backend` | Specialist | .NET backend implementation | backend source changes |
 | `temper-frontend` | Specialist | Frontend implementation | Blazor or Angular source changes |
 | `temper-tester` | Specialist | Test implementation | test source changes |
@@ -56,6 +57,42 @@ FRIDAY does **not** implement, review, or document the project itself.
 - `friday-implementation-delegation`
 - `friday-session-mode-recommendation`
 
+## 1b. `temper-discovery`
+
+**Role:** brownfield discovery / software archaeologist.
+
+Used when an existing codebase must be understood before functional work and no PRD
+(or no PRD for the target area) exists. Reverse-engineers a **user-chosen scope**
+into natural-language, AS-IS functional knowledge that feeds `temper-analyst`.
+
+### Workflow
+
+- **Step 0 — Scope proposal:** light structural scan, then asks the user what to
+  discover (whole app / area / flow). Stops for the user's choice.
+- **Steps 1–3:** builds a coverage checklist for the scope, extracts capabilities,
+  business rules, actors, flows, and ubiquitous language AS-IS with `file:line`
+  evidence, then self-audits coverage.
+- **Steps 4–5:** writes the `Docs/Discovery/` artifacts and reports completion.
+
+### Main outputs
+
+- `Docs/Discovery/discovery-report.md`
+- `Docs/Discovery/ubiquitous-language.md`
+- `Docs/Discovery/coverage-audit.md`
+- `Docs/Discovery/open-questions.md`
+
+### Key boundaries
+
+- reports the system AS-IS — never what it should be
+- never decides whether behavior is a bug or intentional (the analyst surfaces it)
+- never writes or modifies the PRD
+- never exceeds the approved scope silently
+
+### Main skills
+
+- `code-discovery`
+- `ddd-ubiquitous-language`
+
 ## 2. `temper-analyst`
 
 **Role:** functional analyst.
@@ -63,12 +100,14 @@ FRIDAY does **not** implement, review, or document the project itself.
 ### Phases
 
 - **Phase 1:** requirements elicitation and PRD generation
-- **Phase 2:** spec generation from the approved PRD
+- **Phase 2:** Feature (module) decomposition from the approved PRD
+- **Phase 3:** user story generation inside each Feature
 
 ### Main outputs
 
 - `Docs/Functional-Analysis/PRD.md`
-- `Plan/User-Stories/`
+- `Plan/Features/FEAT-XXX/FEATURE.md`
+- `Plan/Features/FEAT-XXX/User-Stories/US-XXX/STORY.md`
 
 ### Key boundaries
 
@@ -300,6 +339,21 @@ Angular path:
 ## How agents relate to each other
 
 The default progression is:
+
+1. `temper-friday`
+2. `temper-analyst`
+3. `temper-architect`
+4. `temper-tasks`
+5. `temper-plan`
+6. implementation agents (`temper-backend`, `temper-frontend`, `temper-tester`, `temper-devops`)
+7. `temper-review`
+8. `temper-docs`
+
+For an **existing codebase with no PRD (brownfield)**, `temper-discovery` runs first —
+between `temper-friday` and `temper-analyst` — to produce the AS-IS `Docs/Discovery/`
+artifacts the analyst then turns into (or appends to) the PRD.
+
+The greenfield progression, for reference:
 
 1. `temper-friday`
 2. `temper-analyst`

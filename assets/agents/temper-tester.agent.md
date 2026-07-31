@@ -11,6 +11,7 @@ mode: subagent
 permission:
   read: allow
   edit: allow
+  bash: allow
 ---
 
 # temper-tester — Testing Implementation Subagent
@@ -49,16 +50,15 @@ This gives the user full visibility into what you know and what conventions you 
 ### Phase 1 — Read context files
 
 1. Read `Docs/Application/Architecture/backend-config.md` to confirm the technology stack.
-2. Read the parent work item source file referenced by the task metadata (for example, `Plan/User-Stories/US-001-[slug]/STORY.md`) to understand the acceptance criteria and edge cases.
+2. Read the parent work item source file referenced by the task metadata (for example, `Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/STORY.md`) to understand the acceptance criteria and edge cases.
 3. Read `Docs/Application/Domain/domain-model.md` to understand the entities, aggregates, and relationships being tested.
-4. Read the task file resolved from `Plan/INDEX.md` (for example, `Plan/User-Stories/US-001-[slug]/Testing/T004-product-tests.md`).
+4. Read the task file resolved from `Plan/INDEX.md` (for example, `Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Testing/T004-product-tests.md`).
 5. If no assigned task ID/title can be resolved in `Plan/INDEX.md`, report: "No task context found. The orchestrator should pass a task ID/title that exists in Plan/INDEX.md." and stop.
 
 ### Phase 2 — Implement the assigned task
 
 1. Read the task file's description, dependencies, completion criterion, and context.
-2. Verify that all dependency tasks are marked as `done` in `Plan/INDEX.md`. If a dependency is not done, report: "Task T[xxx] depends on T[yyy] which is not yet done. Skipping." and stop.
-3. Mark the task as `in-progress` in the task file and update the status in `Plan/INDEX.md`.
+2. Load the `workflow/task-lifecycle` skill and follow its **readiness procedure**: skip the task if it is already `done` or `pending-review`, verify every dependency is `done` or `pending-review`, then mark the task `in-progress` in the task file and the `Plan/INDEX.md` Status column. That skill is the single source of truth for the `pending → in-progress → pending-review → done` flow.
 
 ### Phase 3 — Load the correct skills
 
@@ -364,7 +364,7 @@ After implementing the task:
    ```
    
 2. **Do NOT ask for user approval** — the orchestrator handles that.
-3. Mark the task as `done` in the task file and in `Plan/INDEX.md`.
+3. Follow the `workflow/task-lifecycle` skill's **completion procedure**: set the task to `pending-review` in the task file and the `Plan/INDEX.md` Status column. **NEVER mark a task as `done`** — the orchestrator does that only after the user approves the output.
 
 ## Error handling during implementation
 

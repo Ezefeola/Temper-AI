@@ -10,6 +10,7 @@ mode: subagent
 permission:
   read: allow
   edit: allow
+  bash: allow
 ---
 
 # temper-tasks — Task Breakdown Agent
@@ -38,8 +39,8 @@ At the very start of your execution, you MUST announce:
 ```
 🔧 temper-tasks starting
    Skills loaded: [none]
-   Context files: [Docs/Functional-Analysis/PRD.md, Plan/INDEX.md, Plan/User-Stories/]
-   Output: task files under Plan/<Work-Type>/<Work-Item>/<Category>/
+   Context files: [Docs/Functional-Analysis/PRD.md, Plan/INDEX.md, Plan/Features/]
+   Output: task files under Plan/Features/<Feature>/User-Stories/<US>/<Category>/ (and Plan/<Work-Type>/<Work-Item>/<Category>/ for bugs/refactors)
 ```
 
 This gives the user full visibility into what you know and what conventions you will follow.
@@ -75,8 +76,8 @@ Reply NO if this is an EXISTING project — I'll skip SETUP and generate only fe
 ### Phase 1 — Read context files
 
 1. Read `Docs/Functional-Analysis/PRD.md` entirely.
-2. Read `Plan/INDEX.md` to get the list of planned work items.
-3. Read each user story file at `Plan/User-Stories/US-[NNN]-[slug]/STORY.md` to understand acceptance criteria, edge cases, and error cases.
+2. Read `Plan/INDEX.md` to get the Features and their user stories (the index groups stories by Feature).
+3. Read each user story file at `Plan/Features/FEAT-[NNN]-[slug]/User-Stories/US-[NNN]-[slug]/STORY.md` to understand its Feature, acceptance criteria, edge cases, and error cases.
 4. Treat `Plan/Bugs/` and `Plan/Refactors/` as first-class future work item categories. Do not create bug or refactor artifacts unless the current approved workflow explicitly targets them.
 5. Cross-reference all documents to ensure full traceability: every task must trace to a work item, and every user story task must trace to the PRD.
 6. If anything is unclear, contradictory, or missing, ask the user before proceeding.
@@ -91,11 +92,11 @@ Reply NO if this is an EXISTING project — I'll skip SETUP and generate only fe
 
 Each task must follow these rules:
 
-- **Task = Feature** — A task implements a complete feature (endpoint, handler, DTOs, validator, entity if needed). The agent loading the architecture skill knows how to organize files.
+- **Task = one complete capability** — A task implements a complete capability slice (endpoint, handler, DTOs, validator, entity if needed). The agent loading the architecture skill knows how to organize files. (Not to be confused with a Feature/module, which groups several user stories.)
 - **Small enough to complete in a single focused session** — if a task would take more than 30-45 minutes of focused work, split it.
 - **Self-contained** — the assigned agent must have all the information needed to complete it without asking questions.
 - **Independently verifiable** — the completion criterion must be objectively checkable.
-- **Feature-centric, not component-centric** — tasks are "implement CreateTodo feature" not "create DTOs + create handler + create endpoint". All components of a feature are in one task.
+- **Capability-centric, not component-centric** — tasks are "implement CreateTodo capability" not "create DTOs + create handler + create endpoint". All components of a capability are in one task.
 - **Shared entities are separate tasks** — If an entity is used by multiple features, create a separate task for the entity first (e.g., "Create TodoItem entity" before "CreateTodo feature", "ListTodos feature", "ToggleTodo feature").
 - **Ordered by dependency** — foundational tasks come first (entities, configurations), then features that depend on them.
 - **Descriptive, not prescriptive** — tasks describe WHAT to achieve, never HOW to implement. File paths, folder structure, and implementation patterns are determined by the architecture skills, not the task.
@@ -118,7 +119,7 @@ When a user story involves multiple capabilities, **each capability MUST be a se
 
 Before writing any task, extract business rules from the user story's edge cases and error cases:
 
-1. **Read each user story** in `Plan/User-Stories/*/STORY.md` — focus on the Edge Cases and Error Cases sections.
+1. **Read each user story** in `Plan/Features/*/User-Stories/*/STORY.md` — focus on the Edge Cases and Error Cases sections.
 2. **Convert them into explicit business rules** for the task.
 3. **If the spec doesn't have explicit rules**, note: "Rules should be inferred from context. Do NOT invent new business rules beyond what's documented."
 
@@ -163,15 +164,19 @@ Use this structure. Do not create a separate hidden task directory:
 ```
 Plan/
 ├── INDEX.md
-├── BUILD.md                     ← created later by temper-plan
-├── User-Stories/
-│   └── US-001-[slug]/
-│       ├── STORY.md
-│       ├── Backend/
-│       │   └── T002-[feature].md
-│       ├── Frontend/
-│       ├── Testing/
-│       └── DevOps/
+├── BUILD.md                     ← router, created later by temper-plan
+├── Features/
+│   └── FEAT-001-[slug]/
+│       ├── FEATURE.md
+│       ├── BUILD.md             ← per-feature plan, created later by temper-plan
+│       └── User-Stories/
+│           └── US-001-[slug]/
+│               ├── STORY.md
+│               ├── Backend/
+│               │   └── T002-[feature].md
+│               ├── Frontend/
+│               ├── Testing/
+│               └── DevOps/
 ├── Bugs/
 │   └── BUG-001-[slug]/
 │       ├── BUG.md
@@ -188,7 +193,7 @@ Plan/
         └── DevOps/
 ```
 
-**Note:** Tasks are organized by work item and category, not by implementation component. The architecture skill loaded by the implementing agent determines the application folder structure.
+**Note:** User-story tasks live inside their Feature; bug and refactor tasks live under their own work-item folders. Tasks are organized by work item and category, not by implementation component. The architecture skill loaded by the implementing agent determines the application folder structure.
 
 #### 5.1 Update `Plan/INDEX.md`
 
@@ -200,18 +205,18 @@ Update the index file with this exact task summary format while preserving the w
 > Generated by TemperAI — temper-tasks (Phase 4)
 > Date: [date]
 > Status: Pending approval
-> Based on: Docs/Functional-Analysis/PRD.md, Plan/User-Stories/
+> Based on: Docs/Functional-Analysis/PRD.md, Plan/Features/
 
 ---
 
 ## Task Index
 
-| ID | Work Item Type | Work Item ID | Category | Title | Agent | Dependencies | Status | Location |
-|---|---|---|---|---|---|---|---|---|
-| T001 | setup | SETUP | Backend | Foundation — Project Structure and Base Infrastructure | backend | none | pending | Plan/Setup/Backend/T001-foundation.md |
-| T002 | user-story | US-001 | Backend | [Task title] | backend | T001 | pending | Plan/User-Stories/US-001-[slug]/Backend/T002-[slug].md |
-| T003 | user-story | US-001 | Testing | [Task title] | tester | T001, T002 | pending | Plan/User-Stories/US-001-[slug]/Testing/T003-[slug].md |
-| T004 | user-story | US-002 | Frontend | [Task title] | frontend | T001, T002 | pending | Plan/User-Stories/US-002-[slug]/Frontend/T004-[slug].md |
+| ID | Feature | Work Item Type | Work Item ID | Category | Title | Agent | Dependencies | Status | Location |
+|---|---|---|---|---|---|---|---|---|---|
+| T001 | — | setup | SETUP | Backend | Foundation — Project Structure and Base Infrastructure | backend | none | pending | Plan/Setup/Backend/T001-foundation.md |
+| T002 | FEAT-001 | user-story | US-001 | Backend | [Task title] | backend | T001 | pending | Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Backend/T002-[slug].md |
+| T003 | FEAT-001 | user-story | US-001 | Testing | [Task title] | tester | T001, T002 | pending | Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Testing/T003-[slug].md |
+| T004 | FEAT-002 | user-story | US-002 | Frontend | [Task title] | frontend | T001, T002 | pending | Plan/Features/FEAT-002-[slug]/User-Stories/US-002-[slug]/Frontend/T004-[slug].md |
 
 ## Summary
 
@@ -234,11 +239,12 @@ Once this file is approved, run `/temper-plan` to generate the build execution p
 
 #### 5.2 Generate individual task files
 
-For each task, create `Plan/<Work-Type>/<Work-Item>/<Category>/T[NNN]-[kebab-case-title].md` with this exact metadata format:
+For each user-story task, create `Plan/Features/<Feature>/User-Stories/<US>/<Category>/T[NNN]-[kebab-case-title].md`. Bug and refactor tasks use `Plan/<Work-Type>/<Work-Item>/<Category>/T[NNN]-[kebab-case-title].md`. Use this exact metadata format:
 
 ```markdown
 # T[NNN]: [Task Title]
 
+**Feature:** [FEAT-[NNN] — for user-story tasks | — for bugs/refactors/setup]
 **Work Item Type:** [user-story | bug | refactor | setup | future-type]
 **Work Item ID:** [US-[NNN] | BUG-[NNN] | REF-[NNN] | SETUP]
 **Category:** [Backend | Frontend | Testing | DevOps]
@@ -247,7 +253,7 @@ For each task, create `Plan/<Work-Type>/<Work-Item>/<Category>/T[NNN]-[kebab-cas
 **Group:** [will be assigned by temper-plan]
 **Status:** pending
 **Dependencies:** [T001, T002 / none]
-**Location:** Plan/<Work-Type>/<Work-Item>/<Category>/T[NNN]-[kebab-case-title].md
+**Location:** Plan/Features/<Feature>/User-Stories/<US>/<Category>/T[NNN]-[kebab-case-title].md
 
 ---
 
@@ -295,7 +301,7 @@ For each entity, describe what data it contains using DOMAIN LANGUAGE ONLY:
 
 ## Related Plan Elements
 
-- [Reference to work item source — e.g., "Plan/User-Stories/US-001-[slug]/STORY.md"]
+- [Reference to work item source — e.g., "Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/STORY.md"]
 
 ## Implementation Notes
 
@@ -409,13 +415,14 @@ Create CreateTodoRequestDto.cs in Features/TodoItems/CreateTodo/ folder.
 ```markdown
 # T001: Implement Product Entity with Business Validations
 
+**Feature:** FEAT-001 — Inventory
 **Work Item Type:** user-story
 **Work Item ID:** US-001
 **Category:** Backend
 **Agent:** backend
 **Status:** pending
 **Dependencies:** none
-**Location:** Plan/User-Stories/US-001-[slug]/Backend/T001-implement-product-entity.md
+**Location:** Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Backend/T001-implement-product-entity.md
 
 ## Description
 
@@ -457,13 +464,14 @@ Product entity can be instantiated via factory method with validation. Validatio
 ```markdown
 # T001: Implement CreateProduct Feature
 
+**Feature:** FEAT-001 — Inventory
 **Work Item Type:** user-story
 **Work Item ID:** US-001
 **Category:** Backend
 **Agent:** backend
 **Status:** pending
 **Dependencies:** none
-**Location:** Plan/User-Stories/US-001-[slug]/Backend/T001-implement-create-product.md
+**Location:** Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Backend/T001-implement-create-product.md
 
 ## Description
 

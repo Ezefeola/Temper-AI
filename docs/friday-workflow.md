@@ -40,7 +40,7 @@ These are the main rules encoded in the current FRIDAY model:
 - FRIDAY delegates exactly **one specialist per session**.
 - Reading plus doing is never treated as a trivial action.
 - Medium or complex work requires explicit approval before delegation.
-- Analyst Phase 1 and Phase 2 are separate and Phase 2 cannot be skipped in the normal flow.
+- Analyst Phase 1 (PRD), Phase 2 (Features), and Phase 3 (Specs) are separate; none of Phase 2 or Phase 3 can be skipped in the normal flow.
 - Normal architecture work happens after analyst specs are complete.
 - Implementation normally starts only after tasks and plan artifacts exist.
 
@@ -62,14 +62,31 @@ FRIDAY then:
 4. proposes the leanest valid plan
 5. asks for approval if execution is needed
 
+### Phase A.5 — Brownfield discovery (existing codebase, no PRD)
+
+When the request targets an existing codebase and no PRD exists (or no PRD covers the
+requested area), FRIDAY delegates to `temper-discovery` **before** the analyst:
+
+- `temper-discovery` runs a scope-approval loop (whole app / area / flow).
+- It reverse-engineers the chosen scope AS-IS and writes `Docs/Discovery/` artifacts
+  (report, ubiquitous language, coverage audit, open questions).
+- FRIDAY then hands those artifacts to `temper-analyst`, whose gap report is reduced
+  to the business-intent open questions the code could not answer.
+
+For a greenfield project (no existing code), FRIDAY skips this phase and goes straight
+to Phase B.
+
+FRIDAY manages the scope-approval loop using `friday-discovery-communication`.
+
 ### Phase B — Functional definition
 
 FRIDAY delegates to `temper-analyst`:
 
 - **Phase 1:** create `Docs/Functional-Analysis/PRD.md`
-- **Phase 2:** create `Plan/User-Stories/`
+- **Phase 2:** decompose the PRD into Features under `Plan/Features/` (Feature Map approval loop)
+- **Phase 3:** create user stories inside each Feature's `User-Stories/`
 
-FRIDAY manages analyst gap and ambiguity loops using saved cycle state.
+FRIDAY manages analyst gap, Feature-Map, and ambiguity loops using saved cycle state.
 
 ### Phase C — Architecture
 
@@ -84,8 +101,8 @@ FRIDAY delegates to `temper-architect` to:
 
 FRIDAY delegates to:
 
-- `temper-tasks` to create task files under `Plan/`
-- `temper-plan` to generate `Plan/BUILD.md`
+- `temper-tasks` to create task files under `Plan/Features/`
+- `temper-plan` to generate the router `Plan/BUILD.md` plus one `Plan/Features/FEAT-XXX/BUILD.md` per Feature
 
 This transforms approved design into executable work.
 
@@ -174,6 +191,16 @@ That recommendation is based on session-risk signals such as specialist count, r
 3. Let FRIDAY classify whether the request needs analysis, architecture, direct execution, review, or documentation.
 4. Approve the proposed step.
 5. Continue step by step.
+
+### Existing project with no PRD (brownfield onboarding)
+
+1. Start FRIDAY.
+2. Ask to build a PRD / understand what the app does.
+3. FRIDAY routes to `temper-discovery` and shows the detected functional areas.
+4. Choose the discovery scope (whole app / area / flow).
+5. Discovery produces the `Docs/Discovery/` artifacts.
+6. FRIDAY hands them to `temper-analyst`, which asks only the business-intent open questions and generates the PRD.
+7. Continue the normal flow (Features, specs, architecture, …), or run discovery again for another area to append via delta analysis.
 
 ## 9. What is in scope for supported documentation
 

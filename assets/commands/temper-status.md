@@ -40,8 +40,8 @@ Si `.temper/orchestrator-state.md` NO existe, listar:
 - `Docs/Application/Domain/domain-model.md`
 - `Docs/Application/System/system-architecture.md`
 - `Plan/INDEX.md`
-- `Plan/User-Stories/`
-- `Plan/BUILD.md`
+- `Plan/Features/`
+- `Plan/BUILD.md` (router)
 
 ### Paso 3 — Determinar fase actual (fallback)
 
@@ -49,8 +49,9 @@ Si `.temper/orchestrator-state.md` NO existe, listar:
 |---|---|
 | Ninguno | Fase 0 — Sin iniciar |
 | Solo `Docs/Functional-Analysis/PRD.md` | Fase 1 — Analisis funcional completado |
-| PRD + `Plan/User-Stories/` | Fase 2 — Especificacion completada |
-| PRD + Plan + `Docs/Application/Architecture/backend-config.md` | Fase 3 — Arquitectura tecnica completada |
+| PRD + `Plan/Features/FEAT-XXX/FEATURE.md` sin stories | Fase 2 — Features completado |
+| PRD + `Plan/Features/FEAT-XXX/User-Stories/US-XXX/STORY.md` | Fase 3 — Especificacion completada |
+| PRD + Plan + `Docs/Application/Architecture/backend-config.md` | Fase 4 — Arquitectura tecnica completada |
 | PRD + Plan + config files + `Docs/Application/Domain/domain-model.md` | Fase 4 — Diseno completado |
 | PRD + config files + `Plan/INDEX.md` with task rows | Fase 5 — Tareas definidas |
 | Todos los anteriores + `Plan/BUILD.md` | Fase 6 — Plan completado |
@@ -64,6 +65,7 @@ Si `Plan/INDEX.md` existe, contar:
 - Total de tareas
 - Tareas con estado `pending`
 - Tareas con estado `in-progress`
+- Tareas con estado `pending-review`
 - Tareas con estado `done`
 
 ### Paso 5 — Mostrar reporte
@@ -100,15 +102,16 @@ Si `Plan/INDEX.md` existe, contar:
 | Docs/Functional-Analysis/PRD.md | [Exists / Missing] |
 | Docs/Application/Architecture/backend-config.md | [Exists / Missing] |
 | Docs/Application/Architecture/frontend-config.md | [Exists / Missing / N/A] |
-| Plan/User-Stories/ | [Exists / Missing] |
+| Plan/Features/ | [Exists / Missing] |
 | Docs/Application/Domain/domain-model.md | [Exists / Missing] |
 | Plan/INDEX.md | [Exists / Missing] |
-| Plan/BUILD.md | [Exists / Missing] |
+| Plan/BUILD.md (router) | [Exists / Missing] |
 
 ### Tasks
 | Status | Count |
 |---|---|
 | Done | [count] |
+| Pending Review | [count] |
 | In Progress | [count] |
 | Pending | [count] |
 | **Total** | **[total]** |
@@ -136,10 +139,10 @@ All phases of the SDD workflow have been completed.
 | Docs/Functional-Analysis/PRD.md | Exists |
 | Docs/Application/Architecture/backend-config.md | Exists |
 | Docs/Application/Architecture/frontend-config.md | Exists (or N/A) |
-| Plan/User-Stories/ | Exists |
+| Plan/Features/ | Exists |
 | Docs/Application/ | Exists |
 | Plan/INDEX.md | Exists (all done) |
-| Plan/BUILD.md | Exists |
+| Plan/BUILD.md (router) | Exists |
 | orchestrator-state.md | Exists (status: complete) |
 
 ### Tasks

@@ -2,7 +2,7 @@
 name: analyst-report-formats
 description: >
   All structured report formats used by the temper-analyst agent across
-  Phase 1 (PRD) and Phase 2 (Spec). Contains every report template the
+  Phase 1 (PRD), Phase 2 (Features), and Phase 3 (Spec). Contains every report template the
   analyst emits during its workflow: startup, input synthesis, delta analysis,
   gap reports, resolution status, contradictions, completeness checklist,
   and phase completion reports.
@@ -259,28 +259,28 @@ Output:
    Anything not listed is OUT OF SCOPE for this version.
 
 → Awaiting user approval for PRD.
-→ After PRD approval, Phase 2 (Spec generation) will be invoked with clean context.
+→ After PRD approval, Phase 2 (Feature decomposition) will be invoked with clean context.
 ```
 
 Do not emit this completion report if any materially relevant functional ambiguity remains unresolved.
 
 ---
 
-## 9. Phase 2 Startup Report (Phase 2.1)
+## 9. Phase 3 Startup Report (Phase 3.1)
 
-Emitted when the analyst is activated for Phase 2 (Spec generation).
+Emitted when the analyst is activated for Phase 3 (Spec generation).
 
 ```
-📝 temper-analyst (Phase 2: Spec) starting
+📝 temper-analyst (Phase 3: Spec) starting
    Skill loaded: spec-generator
-   Input: Docs/Functional-Analysis/PRD.md (approved)
-   Mission: Generate Plan/User-Stories/ with implementation-agnostic user stories
+   Input: Docs/Functional-Analysis/PRD.md (approved) + Plan/Features/ (approved Feature Map)
+   Mission: Generate user stories inside each Feature's User-Stories/ folder
 ```
 
 If the orchestrator did not load the spec-generator skill, emit:
 
 ```
-⚠️ Phase 2 requires spec-generator skill
+⚠️ Phase 3 requires spec-generator skill
 
 The orchestrator did not load the spec-generator skill. Please re-invoke with:
   temper-analyst + spec-generator skill loaded
@@ -290,13 +290,13 @@ Stop and wait. Do not proceed without the skill.
 
 ---
 
-## 10. Phase 2 Ambiguity Stop Report
+## 10. Phase 3 Ambiguity Stop Report
 
 Emitted when the PRD or an in-progress story leaves unresolved ambiguity that still affects behavior,
 scope, rules, actors, workflows, or acceptance criteria.
 
 ```
-⚠️ Phase 2 ambiguity stop — resolution required
+⚠️ Phase 3 ambiguity stop — resolution required
 
 AMB-001 [BLOCKING]
   Source: [PRD section or user story draft section]
@@ -314,12 +314,12 @@ If an answer only partially resolves an ambiguity, emit a follow-up ambiguity st
 
 ---
 
-## 11. Phase 2 Ambiguity Resolution Status Report
+## 11. Phase 3 Ambiguity Resolution Status Report
 
-Emitted when the orchestrator returns answers to a Phase 2 ambiguity stop report.
+Emitted when the orchestrator returns answers to a Phase 3 ambiguity stop report.
 
 ```
-📬 Phase 2 ambiguity resolution status
+📬 Phase 3 ambiguity resolution status
 
 ✅ Resolved ([N]):
   AMB-001: [one-line summary of the answer received]
@@ -340,25 +340,25 @@ Do not mark an ambiguity resolved if the answer still leaves materially relevant
 
 ---
 
-## 12. Phase 2 Completion Report (Phase 2.6)
+## 12. Phase 3 Completion Report (Phase 3.6)
 
-Emitted after `Plan/User-Stories/` files are generated.
+Emitted after user story files are generated inside their Features.
 
 ```
-✅ Phase 2 complete — Specs generated
+✅ Phase 3 complete — Specs generated
 
 Summary:
-• User stories: [N] created
+• User stories: [N] created across [M] Features
 • Priority breakdown: [N] High | [N] Medium | [N] Low
 • Business rules documented: [N] total
-• Files generated: Plan/INDEX.md + [N] user story folders with STORY.md
+• Files generated: [N] STORY.md under Plan/Features/FEAT-XXX/User-Stories/ + updated Plan/INDEX.md and FEATURE.md tables
 • Non-functional requirements: [list or "none"]
 • Open questions carried forward: [N — only items the user explicitly marked unknown for now or deferred]
 
 Output:
   Plan/INDEX.md — version [YYYYMMDD-HHMM]
-  Plan/User-Stories/US-001-[slug]/STORY.md
-  Plan/User-Stories/US-002-[slug]/STORY.md
+  Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/STORY.md
+  Plan/Features/FEAT-001-[slug]/User-Stories/US-002-[slug]/STORY.md
   [...]
 
 → Awaiting user approval for Specs.

@@ -27,7 +27,7 @@ description: >
     {
       "step": 1,
       "agent": "temper-analyst",
-      "phase": "phase-1-prd | phase-2-specs | null",
+      "phase": "phase-1-prd | phase-2-features | phase-3-specs | null",
       "description": "one line description",
       "status": "complete | pending | in-cycle",
       "output": "file path or null"
@@ -45,18 +45,18 @@ description: >
   "task_title": "one line description",
   "total_tasks": 6,
   "completed_tasks": [
-    { "task_id": "T002", "work_item_type": "user-story", "work_item_id": "US-001", "category": "Backend", "agent": "temper-backend", "title": "description", "status": "complete", "location": "Plan/User-Stories/US-001-[slug]/Backend/T002-[slug].md" }
+    { "task_id": "T002", "work_item_type": "user-story", "work_item_id": "US-001", "category": "Backend", "agent": "temper-backend", "title": "description", "status": "complete", "location": "Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Backend/T002-[slug].md" }
   ],
   "pending_tasks": [
-    { "task_id": "T001", "work_item_type": "user-story", "work_item_id": "US-001", "category": "Backend", "agent": "temper-backend", "title": "description", "status": "pending", "dependencies": ["T000"], "location": "Plan/User-Stories/US-001-[slug]/Backend/T001-[slug].md" }
+    { "task_id": "T001", "work_item_type": "user-story", "work_item_id": "US-001", "category": "Backend", "agent": "temper-backend", "title": "description", "status": "pending", "dependencies": ["T000"], "location": "Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Backend/T001-[slug].md" }
   ],
   "active_cycle": {
     "agent": "temper-analyst | temper-architect",
-    "phase": "phase-1-prd | phase-2-specs | null",
-    "cycle_type": "gap-resolution | spec-ambiguity-resolution | architect-loop",
+    "phase": "phase-1-prd | phase-2-features | phase-3-specs | null",
+    "cycle_type": "gap-resolution | feature-map-approval | spec-ambiguity-resolution | architect-loop",
     "mode": "architectural-design | problem-solving | null",
-    "waiting_for": "gap-answer | gap-batch-send | ambiguity-answer | ambiguity-batch-send | mode-clarification | context-clarification | preference-clarification | problem-clarification | proposal-confirmation | document-selection | manual-review | none",
-    "last_report_type": "gap-report | resolution-status | ambiguity-stop | ambiguity-resolution-status | mode-report | clarification-request | domain-analysis | problem-analysis | architectural-proposal | architectural-plan | updated-proposal | document-offer | completion-report",
+    "waiting_for": "gap-answer | gap-batch-send | feature-map-approval | ambiguity-answer | ambiguity-batch-send | mode-clarification | context-clarification | preference-clarification | problem-clarification | proposal-confirmation | document-selection | manual-review | none",
+    "last_report_type": "gap-report | resolution-status | feature-map-proposal | ambiguity-stop | ambiguity-resolution-status | mode-report | clarification-request | domain-analysis | problem-analysis | architectural-proposal | architectural-plan | updated-proposal | document-offer | completion-report",
     "question_origin": "analyst | architect | null",
     "pending_interaction": {
       "surface_via": "question | plain-text",
@@ -64,7 +64,7 @@ description: >
       "prompt_text": "single actionable prompt or fallback instruction",
       "expected_reply": "single gap answer | single ambiguity answer | mode details | clarification answer | preference bucket answer | proposal confirmation/change request | document selection | manual reply",
       "source_ref": {
-        "report_type": "gap-report | resolution-status | ambiguity-stop | ambiguity-resolution-status | clarification-request | architectural-proposal | architectural-plan | updated-proposal | document-offer",
+        "report_type": "gap-report | resolution-status | feature-map-proposal | ambiguity-stop | ambiguity-resolution-status | clarification-request | architectural-proposal | architectural-plan | updated-proposal | document-offer",
         "item_id": "GAP-001 | AMB-001 | null",
         "sequence": 1,
         "total": 3
@@ -241,9 +241,10 @@ When `status` is `awaiting-agent-cycle`, `active_cycle` is required and must inc
 
 For analyst cycles:
 
-- `phase` is required and must be `phase-1-prd` or `phase-2-specs`.
+- `phase` is required and must be `phase-1-prd`, `phase-2-features`, or `phase-3-specs`.
 - Phase 1 requires `cycle_type: "gap-resolution"`, `gap_queue`, `collected_gap_answers`, and `current_gap_index`.
-- Phase 2 requires `cycle_type: "spec-ambiguity-resolution"`, `ambiguity_queue`, `collected_ambiguity_answers`, and `current_ambiguity_index`.
+- Phase 2 requires `cycle_type: "feature-map-approval"` and `waiting_for: "feature-map-approval"` — no queue (it is a proposal-approval loop).
+- Phase 3 requires `cycle_type: "spec-ambiguity-resolution"`, `ambiguity_queue`, `collected_ambiguity_answers`, and `current_ambiguity_index`.
 - Queue index must be within the queue bounds unless the next action is batch send.
 
 For architect cycles:
@@ -310,7 +311,7 @@ Implementation agents resolve their task from `Plan/INDEX.md`, read the task fil
 
 `active_cycle` carries enough shared structure for analyst and architect loops. The authoritative interaction rules live in dedicated FRIDAY workflow skills:
 
-- `workflow/friday/analyst-communication` for Phase 1 gap-resolution, Phase 2 ambiguity-resolution, batching, parse fallback, and resume rules.
+- `workflow/friday/analyst-communication` for Phase 1 gap-resolution, Phase 2 Feature-Map approval, Phase 3 ambiguity-resolution, batching, parse fallback, and resume rules.
 - `workflow/friday/architect-communication` for clarification, preference, confirmation, document-selection, parse fallback, and resume rules.
 
 ## Session Mode Recommendation
@@ -326,14 +327,16 @@ That skill is authoritative for:
 
 ## Analyst-Specific State Notes
 
-`temper-analyst` is modeled as two explicit orchestrator phases:
+`temper-analyst` is modeled as three explicit orchestrator phases:
 
 - `phase: "phase-1-prd"` - requirements elicitation and PRD generation.
-- `phase: "phase-2-specs"` - spec generation from an approved PRD.
+- `phase: "phase-2-features"` - Feature (module) decomposition from an approved PRD (Feature Map proposal loop, not a gap/ambiguity queue).
+- `phase: "phase-3-specs"` - user story generation from an approved Feature Map.
 
 When `active_cycle.agent` is `temper-analyst`, FRIDAY must persist both `phase` and `cycle_type` so resume logic can distinguish:
 
 - Phase 1 loop: `cycle_type: "gap-resolution"`.
-- Phase 2 loop: `cycle_type: "spec-ambiguity-resolution"`.
+- Phase 2 loop: `cycle_type: "feature-map-approval"`.
+- Phase 3 loop: `cycle_type: "spec-ambiguity-resolution"`.
 
 FRIDAY must never infer analyst phase from the agent name alone.

@@ -9,10 +9,17 @@
 |---|---|
 | `friday-state-schema` | State schema, resume safety, and shared delegation rules for FRIDAY |
 | `friday-prompt-excellence` | Prompt construction and recovery guidance for FRIDAY |
+| `friday-discovery-communication` | FRIDAY ↔ discovery scope-approval loop contract |
 | `friday-analyst-communication` | FRIDAY ↔ analyst loop contract |
 | `friday-architect-communication` | FRIDAY ↔ architect loop contract |
 | `friday-implementation-delegation` | FRIDAY ↔ implementation-agent delegation contract |
 | `friday-session-mode-recommendation` | Recommends `clean session` vs `continue here` |
+
+## Discovery
+
+| Skill | Description |
+|---|---|
+| `code-discovery` | Brownfield reverse-engineering: scope proposal, coverage checklist, AS-IS extraction with evidence, and artifact formats |
 
 ## Analyst
 
@@ -22,7 +29,8 @@
 | `analyst-reasoning` | Internal self-questioning for better analysis |
 | `analyst-report-formats` | Structured analyst report formats |
 | `analyst-prd-template` | PRD generation template |
-| `spec-generator` | User-story/spec generation from an approved PRD |
+| `feature-decomposition` | Feature (module) decomposition from the approved PRD |
+| `spec-generator` | User-story/spec generation, grouped under Features |
 
 ## Architect
 
@@ -108,6 +116,7 @@ data-access leaves are grouped under `backend/dotnet/orms/ef-core/`.
 | `docker` | Docker and compose standards |
 | `github-actions` | GitHub Actions standards |
 | `setup-tasks` | Foundational setup-task generation for new projects |
+| `task-lifecycle` | Canonical task status flow and readiness/completion procedures for implementation agents |
 
 ## Notes
 

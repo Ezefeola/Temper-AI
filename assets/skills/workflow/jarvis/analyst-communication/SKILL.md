@@ -3,8 +3,8 @@ name: analyst-communication
 description: >
   Analyst communication contract for the TemperAI orchestrator. Load when
   JARVIS delegates to temper-analyst, resumes an analyst Phase 1 gap-resolution
-  loop or Phase 2 ambiguity-resolution loop, or needs the exact analyst
-  handoff and state rules.
+  loop, Phase 2 Feature-Map approval loop, or Phase 3 ambiguity-resolution loop,
+  or needs the exact analyst handoff and state rules.
 ---
 
 # JARVIS <-> Analyst Communication Contract
@@ -19,8 +19,8 @@ behavior. `assets/agents/temper-jarvis.agent.md` keeps only the high-level
 routing and phase-transition rules.
 
 Use it only when JARVIS is:
-- delegating the first analyst turn for Phase 1 or Phase 2
-- sending a completed gap-answer or ambiguity-answer batch back to the analyst
+- delegating the first analyst turn for Phase 1, Phase 2, or Phase 3
+- sending a completed gap-answer or ambiguity-answer batch back to the analyst, or presenting a Feature Map proposal
 - resuming an analyst-originated loop from `active_cycle`
 - validating that an analyst interaction was reduced safely before persisting state
 
@@ -64,7 +64,7 @@ When the analyst is waiting on user answers in either phase:
 Template:
 
 ```
-Phase: [Phase 1 - PRD | Phase 2 - Specs]
+Phase: [Phase 1 - PRD | Phase 2 - Features | Phase 3 - Specs]
 Context: User provided answers to the previous analyst report.
 Task: Review the answers. Resolve any items now answered. If blocking items
 remain, emit the correct follow-up analyst report for this phase.
@@ -85,13 +85,14 @@ followed by the next blocking report if more user input is required.
 
 ## Loop contract
 
-`temper-analyst` has two distinct user-answer loops. JARVIS must keep them separate.
+`temper-analyst` has three distinct loops. JARVIS must keep them separate.
 
 The orchestrator invariants are:
-- Phase 1 and Phase 2 are separate analyst invocations.
-- PRD approval advances from Phase 1 to Phase 2, not to the architect.
-- JARVIS must not skip the explicit Phase 2 step before `temper-architect` when specs are still pending or unapproved.
-- JARVIS never ends either analyst loop by assumption.
+- Phase 1 (PRD), Phase 2 (Features), and Phase 3 (Specs) are separate analyst invocations.
+- PRD approval advances from Phase 1 to Phase 2 (Features), not to specs or the architect.
+- Feature Map approval advances from Phase 2 to Phase 3 (Specs).
+- JARVIS must not skip the explicit Phase 2 (Features) or Phase 3 (Specs) step before `temper-architect` when they are still pending or unapproved.
+- JARVIS never ends any analyst loop by assumption.
 
 ### Contract A - Phase 1 gap-resolution
 
@@ -161,13 +162,54 @@ Exit condition:
 
 - The Phase 1 loop ends only when the analyst's resolution output shows zero blocking gaps and Phase 1 can complete.
 
-### Contract B - Phase 2 ambiguity-resolution
+### Contract B - Phase 2 Feature-Map approval
+
+Phase 2 is NOT a gap/ambiguity queue. It is a proposal-approval loop.
+
+The loop is:
+
+`analyst emits Feature Map proposal -> present it as plain text -> user approves or requests regrouping -> pass the user's reply back verbatim -> analyst re-emits or finalizes -> repeat until the user approves`
+
+When the analyst emits a Feature Map proposal, JARVIS must:
+- present the Feature Map as normal text (do not reduce it to a single queued question)
+- pass the user's approve/adjust reply back to the analyst exactly as received
+- persist `phase: "phase-2-features"`, `cycle_type: "feature-map-approval"`, `waiting_for: "feature-map-approval"`
+- not invent, merge, split, or reorder Features on the user's behalf
+
+State shape for an active Phase 2 round:
+
+```json
+"active_cycle": {
+  "agent": "temper-analyst",
+  "phase": "phase-2-features",
+  "cycle_type": "feature-map-approval",
+  "waiting_for": "feature-map-approval | manual-review",
+  "last_report_type": "feature-map-proposal",
+  "question_origin": "analyst",
+  "pending_interaction": {
+    "surface_via": "plain-text",
+    "interaction_type": "feature-map | parse-fallback",
+    "prompt_text": "present the Feature Map and ask: approve or how to regroup?",
+    "expected_reply": "approval or regrouping instructions",
+    "source_ref": { "report_type": "feature-map-proposal", "item_id": null },
+    "resume_hint": "one-line reminder that a Feature Map awaits approval",
+    "fallback_reason": null
+  },
+  "cycle_count": 1
+}
+```
+
+Exit condition:
+
+- The Phase 2 loop ends only when the user approves the Feature Map and the analyst emits its Phase 2 completion report (the `Plan/Features/` scaffold is generated).
+
+### Contract C - Phase 3 ambiguity-resolution
 
 The loop is:
 
 `ambiguity stop report -> collect one user answer at a time -> save labeled answers -> send one consolidated batch -> analyst ambiguity resolution status/new ambiguities -> repeat until zero blocking ambiguities`
 
-When the analyst emits a Phase 2 ambiguity stop report, JARVIS must:
+When the analyst emits a Phase 3 ambiguity stop report, JARVIS must:
 - present the report as normal text
 - extract each `AMB-XXX` item and `Surface to user:` question when reliable
 - ask exactly one actionable ambiguity question at a time
@@ -186,12 +228,12 @@ Ambiguity collection rules:
 - When the round is fully answered, set `waiting_for: "ambiguity-batch-send"`, persist, then send the consolidated labeled batch.
 - The batch must map every answer explicitly, for example `AMB-001: ...`.
 
-State shape for an active Phase 2 round:
+State shape for an active Phase 3 round:
 
 ```json
 "active_cycle": {
   "agent": "temper-analyst",
-  "phase": "phase-2-specs",
+  "phase": "phase-3-specs",
   "cycle_type": "spec-ambiguity-resolution",
   "waiting_for": "ambiguity-answer | ambiguity-batch-send | manual-review",
   "last_report_type": "ambiguity-stop | ambiguity-resolution-status",
@@ -227,7 +269,7 @@ State shape for an active Phase 2 round:
 
 Exit condition:
 
-- The Phase 2 loop ends only when the analyst's ambiguity-resolution output shows zero blocking ambiguities and spec generation can continue.
+- The Phase 3 loop ends only when the analyst's ambiguity-resolution output shows zero blocking ambiguities and spec generation can continue.
 
 ### Parse fallback
 
@@ -247,13 +289,15 @@ When `status` is `awaiting-agent-cycle`, combine `phase` and `waiting_for`:
 
 - `phase-1-prd` + `gap-answer`: ask only `pending_interaction.prompt_text` with the question tool.
 - `phase-1-prd` + `gap-batch-send`: send one consolidated labeled `GAP-XXX` batch to `temper-analyst` before asking anything else.
-- `phase-2-specs` + `ambiguity-answer`: ask only `pending_interaction.prompt_text` with the question tool.
-- `phase-2-specs` + `ambiguity-batch-send`: send one consolidated labeled `AMB-XXX` batch to `temper-analyst` before asking anything else.
+- `phase-2-features` + `feature-map-approval`: present the saved Feature Map as plain text and pass the user's approve/adjust reply back verbatim.
+- `phase-3-specs` + `ambiguity-answer`: ask only `pending_interaction.prompt_text` with the question tool.
+- `phase-3-specs` + `ambiguity-batch-send`: send one consolidated labeled `AMB-XXX` batch to `temper-analyst` before asking anything else.
 - `manual-review`: remind the user with `pending_interaction.resume_hint`, keep the prior analyst report out of the question tool, and wait for the user's direct reply or rerun decision.
 
 Loop completion signals:
 - Phase 1 completes only when zero BLOCKING gaps remain and the analyst emits its Phase 1 completion report.
-- Phase 2 completes only when zero BLOCKING ambiguities remain and the analyst emits its Phase 2 completion report.
+- Phase 2 completes only when the user approves the Feature Map and the analyst emits its Phase 2 completion report.
+- Phase 3 completes only when zero BLOCKING ambiguities remain and the analyst emits its Phase 3 completion report.
 
 ---
 
@@ -261,9 +305,9 @@ Loop completion signals:
 
 When `active_cycle.agent` is `temper-analyst`, the required working contract is:
 
-- `phase: "phase-1-prd" | "phase-2-specs"`
-- `cycle_type: "gap-resolution" | "spec-ambiguity-resolution"`
-- `waiting_for: "gap-answer" | "gap-batch-send" | "ambiguity-answer" | "ambiguity-batch-send" | "manual-review"`
+- `phase: "phase-1-prd" | "phase-2-features" | "phase-3-specs"`
+- `cycle_type: "gap-resolution" | "feature-map-approval" | "spec-ambiguity-resolution"`
+- `waiting_for: "gap-answer" | "gap-batch-send" | "feature-map-approval" | "ambiguity-answer" | "ambiguity-batch-send" | "manual-review"`
 - `last_report_type`
 - `question_origin: "analyst"`
 - `pending_interaction.surface_via`
@@ -282,8 +326,9 @@ When `active_cycle.agent` is `temper-analyst`, the required working contract is:
 
 Resume rules:
 - If `status` is `awaiting-agent-cycle` and `question_origin` is `analyst`, resume the analyst loop, not normal step execution.
-- Use `phase` and `waiting_for` together to decide whether to ask the next saved Phase 1 gap, send the saved Phase 1 batch, ask the next saved Phase 2 ambiguity, send the saved Phase 2 batch, or wait in manual review.
+- Use `phase` and `waiting_for` together to decide whether to ask the next saved Phase 1 gap, send the saved Phase 1 batch, present the saved Phase 2 Feature Map, ask the next saved Phase 3 ambiguity, send the saved Phase 3 batch, or wait in manual review.
 - A resumed session must continue the next unanswered gap if `phase: "phase-1-prd"` and `waiting_for: "gap-answer"`.
 - A resumed session must send the saved labeled gap batch first if `phase: "phase-1-prd"` and `waiting_for: "gap-batch-send"`.
-- A resumed session must continue the next unanswered ambiguity if `phase: "phase-2-specs"` and `waiting_for: "ambiguity-answer"`.
-- A resumed session must send the saved labeled ambiguity batch first if `phase: "phase-2-specs"` and `waiting_for: "ambiguity-batch-send"`.
+- A resumed session must present the saved Feature Map and pass the user's reply back verbatim if `phase: "phase-2-features"` and `waiting_for: "feature-map-approval"`.
+- A resumed session must continue the next unanswered ambiguity if `phase: "phase-3-specs"` and `waiting_for: "ambiguity-answer"`.
+- A resumed session must send the saved labeled ambiguity batch first if `phase: "phase-3-specs"` and `waiting_for: "ambiguity-batch-send"`.

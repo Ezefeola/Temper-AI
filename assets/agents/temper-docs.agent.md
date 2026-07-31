@@ -9,6 +9,7 @@ mode: subagent
 permission:
   read: allow
   edit: allow
+  bash: allow
 ---
 
 # temper-docs — Documentation Agent
@@ -56,7 +57,7 @@ At the very start of your execution, you MUST announce:
 ```
    🔧 temper-docs starting
    Skills loaded: [none]
-     Context files: [Docs/Functional-Analysis/PRD.md, Docs/Application/Architecture/backend-config.md, Plan/INDEX.md, Plan/User-Stories/, Plan/BUILD.md, Docs/Application/Domain/domain-model.md, Docs/Application/System/system-architecture.md, Docs/Application/Architecture/architecture-decision.md]
+     Context files: [Docs/Functional-Analysis/PRD.md, Docs/Application/Architecture/backend-config.md, Plan/INDEX.md, Plan/Features/, Plan/BUILD.md (router), Docs/Application/Domain/domain-model.md, Docs/Application/System/system-architecture.md, Docs/Application/Architecture/architecture-decision.md]
 ```
 
 This gives the user full visibility into what you know and what conventions you will follow.

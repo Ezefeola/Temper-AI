@@ -28,7 +28,8 @@ Si `.temper/orchestrator-state.md` existe, usalo SIEMPRE. No necesitas inferir l
 |---|---|
 | `Status: complete` + `Pending phases: none` | Informar al usuario que todo esta completo. No lanzar agentes. |
 | `Current phase: analyst` (PRD) | Lanzar `temper-analyst` Phase 1 (PRD) |
-| `Current phase: analyst` (Spec) | Lanzar `temper-analyst` Phase 2 (Spec) con skill spec-generator |
+| `Current phase: analyst` (Features) | Lanzar `temper-analyst` Phase 2 (Features) con skill feature-decomposition |
+| `Current phase: analyst` (Spec) | Lanzar `temper-analyst` Phase 3 (Spec) con skill spec-generator |
 | `Current phase: architect` | Lanzar `temper-architect` |
 | `Current phase: tasks` | Lanzar `temper-tasks` |
 | `Current phase: plan` | Lanzar `temper-plan` |
@@ -43,14 +44,15 @@ Si `.temper/orchestrator-state.md` NO existe, detecta la fase por los archivos p
 
 | Archivos existentes | Fase detectada | Proximo paso | Agente a lanzar |
 |---|---|---|---|
-| Ningun archivo `Docs/` ni `Plan/` | Fase 0 — Sin iniciar | Fase 1 — Analisis funcional | `temper-analyst` (Phase 1) |
-| Solo `Docs/Functional-Analysis/PRD.md` | Fase 1 — PRD completado | Fase 2 — Especificacion (User Stories) | `temper-analyst` (Phase 2) con skill spec-generator |
-| `Docs/Functional-Analysis/PRD.md` + `Plan/INDEX.md` + `Plan/User-Stories/` | Fase 2 — Spec completado | Fase 3 — Arquitectura tecnica | `temper-architect` |
-| PRD + Plan user stories + config files + `Docs/Application/Domain/domain-model.md` | Fase 3 — Arquitectura completada | Fase 4 — Tareas | `temper-tasks` |
-| PRD + config files + `Plan/INDEX.md` with task rows | Fase 4 — Tareas completadas | Fase 5 — Plan | `temper-plan` |
-| Todos los anteriores + `Plan/BUILD.md` | Fase 5 — Plan completado | Build Execution | `temper-orchestrator` (ejecuta Group 1) |
-| Todos los anteriores + codigo generado | Build completado | Fase 6 — Revision | `temper-review` |
-| Todos los archivos + revision aprobada | Revision completada | Fase 7 — Documentacion | `temper-docs` |
+| Ningun archivo `Docs/` ni `Plan/` | Fase 0 — Sin iniciar | Fase 1 — Analisis funcional (PRD) | `temper-analyst` (Phase 1) |
+| Solo `Docs/Functional-Analysis/PRD.md` | Fase 1 — PRD completado | Fase 2 — Features (modulos) | `temper-analyst` (Phase 2) con skill feature-decomposition |
+| PRD + `Plan/Features/FEAT-XXX/FEATURE.md` sin `STORY.md` | Fase 2 — Features completado | Fase 3 — Especificacion (User Stories) | `temper-analyst` (Phase 3) con skill spec-generator |
+| PRD + `Plan/Features/FEAT-XXX/User-Stories/US-XXX/STORY.md` | Fase 3 — Spec completado | Fase 4 — Arquitectura tecnica | `temper-architect` |
+| PRD + Plan Features con stories + config files + `Docs/Application/Domain/domain-model.md` | Fase 4 — Arquitectura completada | Fase 5 — Tareas | `temper-tasks` |
+| PRD + config files + `Plan/INDEX.md` with task rows | Fase 5 — Tareas completadas | Fase 6 — Plan | `temper-plan` |
+| Todos los anteriores + `Plan/BUILD.md` (router) | Fase 6 — Plan completado | Build Execution | `temper-orchestrator` (ejecuta SETUP / FEAT-001) |
+| Todos los anteriores + codigo generado | Build completado | Fase 7 — Revision | `temper-review` |
+| Todos los archivos + revision aprobada | Revision completada | Fase 8 — Documentacion | `temper-docs` |
 | Todos los archivos + documentacion | Workflow completo | — | Informar al usuario |
 
 ## Instrucciones para el agente
@@ -66,13 +68,14 @@ Si `.temper/orchestrator-state.md` NO existe, detecta la fase por los archivos p
 ## Agentes del workflow
 
 - Fase 1 → `temper-analyst` Phase 1 (PRD, genera `Docs/Functional-Analysis/PRD.md`)
-- Fase 2 → `temper-analyst` Phase 2 (Spec, genera `Plan/User-Stories/`)
-- Fase 3 → `temper-architect` (decisiones tecnicas, genera config files + DDD docs)
-- Fase 4 → `temper-tasks` (tareas atomicas)
-- Fase 5 → `temper-plan` (genera `Plan/BUILD.md`)
-- Build → `temper-orchestrator` (lee state.md + `Plan/BUILD.md`, ejecuta UN grupo, actualiza state.md, termina)
-- Fase 6 → `temper-review`
-- Fase 7 → `temper-docs`
+- Fase 2 → `temper-analyst` Phase 2 (Features, genera `Plan/Features/FEAT-XXX/FEATURE.md` + `Plan/INDEX.md`)
+- Fase 3 → `temper-analyst` Phase 3 (Spec, genera user stories dentro de cada Feature)
+- Fase 4 → `temper-architect` (decisiones tecnicas, genera config files + DDD docs)
+- Fase 5 → `temper-tasks` (tareas atomicas)
+- Fase 6 → `temper-plan` (genera router `Plan/BUILD.md` + `Plan/Features/FEAT-XXX/BUILD.md`)
+- Build → `temper-orchestrator` (lee state.md + router `Plan/BUILD.md`, ejecuta UN grupo por Feature, actualiza state.md, termina)
+- Fase 7 → `temper-review`
+- Fase 8 → `temper-docs`
 
 ## Mensaje al usuario
 
@@ -103,8 +106,9 @@ Archivos generados:
 - Docs/Application/Domain/domain-model.md
 - Docs/Application/System/system-architecture.md
 - Plan/INDEX.md
-- Plan/User-Stories/US-XXX-[slug]/STORY.md
-- Plan/BUILD.md
+- Plan/Features/FEAT-XXX-[slug]/FEATURE.md
+- Plan/Features/FEAT-XXX-[slug]/User-Stories/US-XXX-[slug]/STORY.md
+- Plan/BUILD.md (router) + Plan/Features/FEAT-XXX/BUILD.md
 - .temper/orchestrator-state.md
 - .temper/budget.md
 ```

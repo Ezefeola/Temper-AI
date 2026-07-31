@@ -144,9 +144,9 @@ This task must complete before any product work item tasks can begin.
 
 ## Task Index
 
-| ID | Work Item Type | Work Item ID | Category | Title | Agent | Dependencies | Status | Location |
-|---|---|---|---|---|---|---|---|---|
-| T001 | setup | SETUP | Backend | Foundation — Project Structure and Base Infrastructure | backend | none | pending | Plan/Setup/Backend/T001-foundation.md |
+| ID | Feature | Work Item Type | Work Item ID | Category | Title | Agent | Dependencies | Status | Location |
+|---|---|---|---|---|---|---|---|---|---|
+| T001 | — | setup | SETUP | Backend | Foundation — Project Structure and Base Infrastructure | backend | none | pending | Plan/Setup/Backend/T001-foundation.md |
 
 ## Execution Order
 

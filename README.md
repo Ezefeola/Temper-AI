@@ -30,6 +30,7 @@ TemperAI is an opinionated Software-Driven Development workflow for .NET project
 
 Instead of asking one general AI assistant to do everything, TemperAI splits the work across specialists:
 
+- `temper-discovery` reverse-engineers an existing codebase when there is no PRD
 - `temper-analyst` defines requirements
 - `temper-architect` designs the solution
 - `temper-tasks` and `temper-plan` prepare execution
@@ -47,6 +48,8 @@ FRIDAY coordinates that flow and enforces approval gates between steps.
 Idea / request
     ↓
 FRIDAY
+    ↓
+Discovery   ← only for an existing codebase with no PRD (brownfield)
     ↓
 Analyst
     ↓
@@ -78,6 +81,7 @@ Key rules in the supported model:
 | Agent | Role |
 |---|---|
 | `temper-friday` | Supported orchestrator. Routes work, manages approvals, persists workflow state, and delegates specialists. |
+| `temper-discovery` | Reverse-engineers an existing codebase (user-chosen scope) into AS-IS `Docs/Discovery/` artifacts that feed the analyst when no PRD exists. |
 | `temper-analyst` | Produces the PRD and the user-story/spec set. |
 | `temper-architect` | Produces architecture proposals and project design documents. |
 | `temper-tasks` | Breaks approved work into atomic implementation tasks. |

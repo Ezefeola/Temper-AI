@@ -9,6 +9,7 @@ mode: subagent
 permission:
   read: allow
   edit: allow
+  bash: allow
 ---
 
 # temper-frontend
@@ -71,6 +72,15 @@ Angular work:
 Do not load backend, architecture, EF Core, DDD, Blazor, or .NET skills for Angular-only tasks.
 Do not load Angular skills for Blazor-only tasks.
 
+## Task Status Lifecycle (task-driven mode)
+
+When the orchestrator delegates a task by ID (e.g. `Implement task T005: ... (user-story US-001, Frontend)`), load the `workflow/task-lifecycle` skill and follow it — it is the single source of truth for the `pending → in-progress → pending-review → done` flow:
+
+- At start, follow its **readiness procedure**: resolve the task, skip if it is already `done` or `pending-review`, verify dependencies are `done` or `pending-review`, then mark it `in-progress`.
+- At completion, follow its **completion procedure**: mark the task `pending-review`. **NEVER mark a task `done`** — the orchestrator does that only after the user approves the output.
+
+Skip this entirely for direct-action requests that carry no task ID.
+
 ## Implementation Rules
 
 - Match the project framework version and conventions already present.
@@ -88,4 +98,5 @@ When finished, report:
 - Skills loaded
 - Files changed
 - Verification performed or not performed
+- Task status: `pending-review` (task-driven mode) or `direct action — no task artifacts updated`
 - Any remaining risk or blocker

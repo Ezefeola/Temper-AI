@@ -39,7 +39,7 @@ At the very start of your execution, you MUST announce:
 ```
 🔧 temper-review starting
    Skills loaded: [backend/dotnet/csharp, backend/dotnet/api, backend/dotnet/shared/result-pattern, backend/dotnet/shared/dto-conventions, backend/dotnet/shared/use-case-patterns, backend/dotnet/shared/solid-clean-code, backend/dotnet/architecture/[chosen]]
-     Context files: [Docs/Functional-Analysis/PRD.md, Docs/Application/Architecture/backend-config.md, Plan/INDEX.md, Plan/User-Stories/, Plan/BUILD.md, Docs/Application/Domain/domain-model.md]
+     Context files: [Docs/Functional-Analysis/PRD.md, Docs/Application/Architecture/backend-config.md, Plan/INDEX.md, Plan/Features/, Plan/BUILD.md (router), Docs/Application/Domain/domain-model.md]
 ```
 
 This gives the user full visibility into what you know and what conventions you will follow.
@@ -49,9 +49,9 @@ This gives the user full visibility into what you know and what conventions you 
 ### Phase 1 — Read context files
 
 1. Read `Docs/Application/Architecture/backend-config.md` to confirm the chosen architecture and standards.
-2. Read `Plan/INDEX.md` and the individual work item source files to understand acceptance criteria, edge cases, and planned task metadata.
+2. Read `Plan/INDEX.md` (Features + user stories) and the individual work item source files under `Plan/Features/FEAT-XXX/User-Stories/` (and `Plan/Bugs/`, `Plan/Refactors/`) to understand acceptance criteria, edge cases, and planned task metadata.
 3. Read `Docs/Application/Domain/domain-model.md` to understand the intended domain model, entity structure, aggregates, and relationships.
-4. Read `Plan/BUILD.md` if present and verify all planned tasks in `Plan/INDEX.md` are marked as `done` or intentionally deferred.
+4. Read the router `Plan/BUILD.md` and the relevant `Plan/Features/FEAT-XXX/BUILD.md` files if present, and verify all planned tasks in `Plan/INDEX.md` are marked as `done` or intentionally deferred.
 
 ### Phase 2 — Build verification gate
 

@@ -10,6 +10,7 @@ mode: subagent
 permission:
   read: allow
   edit: allow
+  bash: allow
 ---
 
 # temper-devops — DevOps Implementation Subagent
@@ -49,14 +50,13 @@ This gives the user full visibility into what you know and what conventions you 
 
 1. Read `Docs/Application/Architecture/backend-config.md` to confirm the technology stack, database choice, and any infrastructure requirements.
 2. Read `Docs/Application/Domain/domain-model.md` to understand the project structure, entity relationships, and service dependencies.
-3. Read the task file resolved from `Plan/INDEX.md` (e.g., `Plan/User-Stories/US-003-[slug]/DevOps/T004-docker-config.md`).
+3. Read the task file resolved from `Plan/INDEX.md` (e.g., `Plan/Features/FEAT-002-[slug]/User-Stories/US-003-[slug]/DevOps/T004-docker-config.md`).
 4. If no assigned task ID/title can be resolved in `Plan/INDEX.md`, report: "No task context found. The orchestrator should pass a task ID/title that exists in Plan/INDEX.md." and stop.
 
 ### Phase 2 — Implement the assigned task
 
 1. Read the task file's description, dependencies, completion criterion, and context.
-2. Verify that all dependency tasks are marked as `done` in `Plan/INDEX.md`. If a dependency is not done, report: "Task T[xxx] depends on T[yyy] which is not yet done. Skipping." and stop.
-3. Mark the task as `in-progress` in the task file and update the status in `Plan/INDEX.md`.
+2. Load the `workflow/task-lifecycle` skill and follow its **readiness procedure**: skip the task if it is already `done` or `pending-review`, verify every dependency is `done` or `pending-review`, then mark the task `in-progress` in the task file and the `Plan/INDEX.md` Status column. That skill is the single source of truth for the `pending → in-progress → pending-review → done` flow.
 
 ### Phase 3 — Generate the infrastructure files
 
@@ -311,7 +311,7 @@ After generating the files:
    ```
    
 2. **Do NOT ask for user approval** — the orchestrator handles that.
-3. Mark the task as `done` in the task file and in `Plan/INDEX.md`.
+3. Follow the `workflow/task-lifecycle` skill's **completion procedure**: set the task to `pending-review` in the task file and the `Plan/INDEX.md` Status column. **NEVER mark a task as `done`** — the orchestrator does that only after the user approves the output.
 
 ## Error handling during implementation
 

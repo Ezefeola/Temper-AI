@@ -27,7 +27,7 @@ description: >
     {
       "step": 1,
       "agent": "temper-analyst",
-      "phase": "phase-1-prd | phase-2-specs | null",
+      "phase": "phase-1-prd | phase-2-features | phase-3-specs | null",
       "description": "one line description",
       "status": "complete | pending | in-cycle",
       "output": "file path or null"
@@ -44,18 +44,18 @@ description: >
   "task_title": "one line description",
   "total_tasks": 6,
   "completed_tasks": [
-    { "task_id": "T002", "work_item_type": "user-story", "work_item_id": "US-001", "category": "Backend", "agent": "temper-backend", "title": "description", "status": "complete", "location": "Plan/User-Stories/US-001-[slug]/Backend/T002-[slug].md" }
+    { "task_id": "T002", "work_item_type": "user-story", "work_item_id": "US-001", "category": "Backend", "agent": "temper-backend", "title": "description", "status": "complete", "location": "Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Backend/T002-[slug].md" }
   ],
   "pending_tasks": [
-    { "task_id": "T001", "work_item_type": "user-story", "work_item_id": "US-001", "category": "Backend", "agent": "temper-backend", "title": "description", "status": "pending", "dependencies": ["T000"], "location": "Plan/User-Stories/US-001-[slug]/Backend/T001-[slug].md" }
+    { "task_id": "T001", "work_item_type": "user-story", "work_item_id": "US-001", "category": "Backend", "agent": "temper-backend", "title": "description", "status": "pending", "dependencies": ["T000"], "location": "Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Backend/T001-[slug].md" }
   ],
   "active_cycle": {
     "agent": "temper-analyst | temper-architect",
-    "phase": "phase-1-prd | phase-2-specs | null",
-    "cycle_type": "gap-resolution | spec-ambiguity-resolution | architect-loop",
+    "phase": "phase-1-prd | phase-2-features | phase-3-specs | null",
+    "cycle_type": "gap-resolution | feature-map-approval | spec-ambiguity-resolution | architect-loop",
     "mode": "architectural-design | problem-solving | null",
-    "waiting_for": "gap-answer | gap-batch-send | ambiguity-answer | ambiguity-batch-send | mode-clarification | context-clarification | preference-clarification | problem-clarification | proposal-confirmation | document-selection | manual-review | none",
-    "last_report_type": "gap-report | resolution-status | ambiguity-stop | ambiguity-resolution-status | mode-report | clarification-request | domain-analysis | problem-analysis | architectural-proposal | architectural-plan | updated-proposal | document-offer | completion-report",
+    "waiting_for": "gap-answer | gap-batch-send | feature-map-approval | ambiguity-answer | ambiguity-batch-send | mode-clarification | context-clarification | preference-clarification | problem-clarification | proposal-confirmation | document-selection | manual-review | none",
+    "last_report_type": "gap-report | resolution-status | feature-map-proposal | ambiguity-stop | ambiguity-resolution-status | mode-report | clarification-request | domain-analysis | problem-analysis | architectural-proposal | architectural-plan | updated-proposal | document-offer | completion-report",
     "question_origin": "analyst | architect | null",
     "pending_interaction": {
         "surface_via": "question | plain-text",
@@ -203,20 +203,23 @@ This split is intentional:
 step:
 
 - `phase: "phase-1-prd"` — analyst is eliciting requirements and generating the PRD
-- `phase: "phase-2-specs"` — analyst is generating specs from an approved PRD
+- `phase: "phase-2-features"` — analyst is decomposing the approved PRD into Features (Feature Map proposal loop)
+- `phase: "phase-3-specs"` — analyst is generating user stories from an approved Feature Map
 
 When `active_cycle.agent` is `temper-analyst`, JARVIS must persist both
 `phase` and `cycle_type` so resume logic can distinguish:
 
 - Phase 1 loop: `cycle_type: "gap-resolution"`
-- Phase 2 loop: `cycle_type: "spec-ambiguity-resolution"`
+- Phase 2 loop: `cycle_type: "feature-map-approval"`
+- Phase 3 loop: `cycle_type: "spec-ambiguity-resolution"`
 
 Resume rules:
 
 - `phase-1-prd` + `waiting_for: "gap-answer"` means ask the next saved `GAP-XXX` question.
 - `phase-1-prd` + `waiting_for: "gap-batch-send"` means send the saved labeled `GAP-XXX` batch first.
-- `phase-2-specs` + `waiting_for: "ambiguity-answer"` means ask the next saved `AMB-XXX` question.
-- `phase-2-specs` + `waiting_for: "ambiguity-batch-send"` means send the saved labeled `AMB-XXX` batch first.
+- `phase-2-features` + `waiting_for: "feature-map-approval"` means present the saved Feature Map and pass the user's approve/adjust reply back verbatim.
+- `phase-3-specs` + `waiting_for: "ambiguity-answer"` means ask the next saved `AMB-XXX` question.
+- `phase-3-specs` + `waiting_for: "ambiguity-batch-send"` means send the saved labeled `AMB-XXX` batch first.
 
 The orchestrator must never infer the analyst phase from the agent name alone.
 The phase must be explicit in plan steps and active-cycle state.
