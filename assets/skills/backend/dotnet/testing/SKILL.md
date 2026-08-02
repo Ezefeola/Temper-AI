@@ -106,7 +106,7 @@ For each use case, test:
 - Happy path — valid input returns success with expected response.
 - Validation failures — invalid input returns failure with appropriate errors.
 - Business rule violations — e.g., duplicate entity, not found, conflict.
-- Edge cases from the parent work item source — every applicable edge case listed in `STORY.md`, `BUG.md`, or `REFACTOR.md` must have a test.
+- Every scenario of every criterion the task declares in `Implements:` — each `Happy`, `Edge` and `Error` scenario in the parent `STORY.md` must have a test. For `Implements: none` (setup, bug, refactor), the rules are inline in the task file and that file is the source of coverage.
 
 Use mocks for repositories and external services.
 
@@ -234,5 +234,6 @@ For general C# conventions (syntax, usings, naming, async, DTOs), see `backend/d
 
 - Never skip testing error paths — every validation must have a test.
 - Never write tests that depend on non-deterministic behavior.
-- Always test edge cases defined in the spec document.
+- Always test every scenario of every criterion the task implements — a scenario without a test is an incomplete task.
+- Never invent a scenario the specification does not have; report an incomplete criterion instead.
 - Always follow the naming convention: `Method_Scenario_Result`.

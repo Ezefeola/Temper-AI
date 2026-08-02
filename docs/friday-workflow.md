@@ -27,7 +27,7 @@ The intended usage model is:
 1. Start with FRIDAY.
 2. Let FRIDAY route the work to specialists.
 3. Approve specialist steps explicitly.
-4. Progress through requirements, architecture, planning, implementation, review, and docs in order.
+4. Progress through requirements, architecture, planning, implementation, and docs in order.
 5. Use saved state to continue safely across sessions.
 
 TemperAI is not designed around one giant prompt. It is designed around **workflow contracts**.
@@ -86,7 +86,10 @@ FRIDAY delegates to `temper-analyst`:
 - **Phase 2:** decompose the PRD into Features under `Plan/Features/` (Feature Map approval loop)
 - **Phase 3:** create user stories inside each Feature's `User-Stories/`
 
-FRIDAY manages analyst gap, Feature-Map, and ambiguity loops using saved cycle state.
+FRIDAY manages the analyst's gap, Feature-Map, and ambiguity loops. The Feature-Map loop runs on
+saved cycle state. The gap (Phase 1) and ambiguity (Phase 3) loops run on a durable elicitation log
+that `temper-analyst` writes: FRIDAY reads the pending questions from it, asks them in batches, and
+transcribes the user's answers back into it. Questions and answers are never kept in FRIDAY state.
 
 ### Phase C — Architecture
 
@@ -97,14 +100,13 @@ FRIDAY delegates to `temper-architect` to:
 - gather technical clarifications only when needed
 - generate architecture documents after confirmation
 
-### Phase D — Tasking and planning
+### Phase D — Tasking
 
-FRIDAY delegates to:
+FRIDAY delegates to `temper-tasks` to create task files under `Plan/Features/` and update
+`Plan/INDEX.md`, which carries every task with its agent, dependencies, status and location.
 
-- `temper-tasks` to create task files under `Plan/Features/`
-- `temper-plan` to generate the router `Plan/BUILD.md` plus one `Plan/Features/FEAT-XXX/BUILD.md` per Feature
-
-This transforms approved design into executable work.
+This transforms approved design into executable work. `Plan/INDEX.md` is the execution plan —
+there is no separate build-plan artifact.
 
 ### Phase E — Implementation
 
@@ -117,11 +119,10 @@ FRIDAY delegates task execution to one of:
 
 These agents resolve task context from `Plan/INDEX.md` and their task files.
 
-### Phase F — Review and documentation
+### Phase F — Documentation
 
 After implementation:
 
-- `temper-review` validates output against TemperAI rules and planned behavior
 - `temper-docs` produces final project documentation
 
 ## 5. Approval model
@@ -154,9 +155,9 @@ That file stores only the minimum state needed to resume safely, including:
 - current step
 - active specialist cycle
 - next action
-- compact session metrics used for session-mode recommendations
 
-FRIDAY does not use that file as a transcript dump.
+FRIDAY does not use that file as a transcript dump, and does not keep counters about the
+conversation itself.
 
 ## 7. Session continuation model
 
@@ -167,7 +168,7 @@ If a meaningful approved continuation exists, FRIDAY may recommend either:
 - `continue here`
 - `clean session`
 
-That recommendation is based on session-risk signals such as specialist count, recovery history, long outputs, and scope confusion.
+FRIDAY judges that from the conversation in front of it — a long thread, a recovery, or a shift between materially different scopes points to `clean session`. It is a recommendation; the user decides.
 
 ## 8. Typical user journey
 
@@ -179,16 +180,15 @@ That recommendation is based on session-risk signals such as specialist count, r
 4. Approve specs.
 5. Approve architecture.
 6. Approve task generation.
-7. Approve build planning.
-8. Approve execution steps as FRIDAY advances through implementation.
-9. Review output.
-10. Generate final docs.
+7. Approve execution steps as FRIDAY advances through implementation.
+8. Review output.
+9. Generate final docs.
 
 ### Existing project change or bug
 
 1. Start FRIDAY.
 2. Describe the change or bug.
-3. Let FRIDAY classify whether the request needs analysis, architecture, direct execution, review, or documentation.
+3. Let FRIDAY classify whether the request needs analysis, architecture, direct execution, or documentation.
 4. Approve the proposed step.
 5. Continue step by step.
 

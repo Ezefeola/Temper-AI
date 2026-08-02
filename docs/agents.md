@@ -11,12 +11,10 @@
 | `temper-analyst` | Specialist | Functional analysis, Features, and specs | `Docs/Functional-Analysis/PRD.md`, `Plan/Features/` |
 | `temper-architect` | Specialist | Technical architecture and design docs | architecture proposal, config docs, architecture docs |
 | `temper-tasks` | Specialist | Task breakdown | task files under `Plan/` and updated `Plan/INDEX.md` |
-| `temper-plan` | Specialist | Execution planning | `Plan/BUILD.md` (router) + `Plan/Features/FEAT-XXX/BUILD.md` |
 | `temper-backend` | Specialist | .NET backend implementation | backend source changes |
 | `temper-frontend` | Specialist | Frontend implementation | Blazor or Angular source changes |
 | `temper-tester` | Specialist | Test implementation | test source changes |
 | `temper-devops` | Specialist | Docker and CI/CD implementation | Docker and workflow files |
-| `temper-review` | Specialist | Quality review | review report |
 | `temper-docs` | Specialist | Final documentation | README and `Docs/*` outputs |
 
 ## 1. `temper-friday`
@@ -52,10 +50,10 @@ FRIDAY does **not** implement, review, or document the project itself.
 
 - `friday-state-schema`
 - `friday-prompt-excellence`
+- `friday-discovery-communication`
 - `friday-analyst-communication`
 - `friday-architect-communication`
 - `friday-implementation-delegation`
-- `friday-session-mode-recommendation`
 
 ## 1b. `temper-discovery`
 
@@ -171,25 +169,7 @@ into natural-language, AS-IS functional knowledge that feeds `temper-analyst`.
 - none by default
 - `setup-tasks` for new-project setup generation
 
-## 5. `temper-plan`
-
-**Role:** build planner.
-
-### Main output
-
-- `Plan/BUILD.md`
-
-### Key boundaries
-
-- planner only
-- no code
-- no task generation
-
-### Main skills
-
-- none
-
-## 6. `temper-backend`
+## 5. `temper-backend`
 
 **Role:** .NET backend implementation agent.
 
@@ -230,7 +210,7 @@ into natural-language, AS-IS functional knowledge that feeds `temper-analyst`.
 - `bulk-operations`
 - `backend-config-maintenance` (when a task changes packages — syncs `backend-config.md` Dependencies from the real `.csproj`)
 
-## 7. `temper-frontend`
+## 6. `temper-frontend`
 
 **Role:** frontend implementation agent.
 
@@ -262,7 +242,7 @@ Angular path:
 - `angular-material`
 - `scss`
 
-## 8. `temper-tester`
+## 7. `temper-tester`
 
 **Role:** testing implementation agent.
 
@@ -277,7 +257,7 @@ Angular path:
 - `backend-dotnet-csharp`
 - `dotnet-testing`
 
-## 9. `temper-devops`
+## 8. `temper-devops`
 
 **Role:** infrastructure and pipeline implementation agent.
 
@@ -293,28 +273,7 @@ Angular path:
 - `docker`
 - `github-actions`
 
-## 10. `temper-review`
-
-**Role:** quality review agent.
-
-### What it checks
-
-- build and test gates
-- coding convention violations
-- architecture-rule violations
-- coverage of planned behavior
-
-### Main skills
-
-- `backend-dotnet-csharp`
-- `dotnet-api`
-- `result-pattern`
-- `dto-conventions`
-- `use-case-patterns`
-- `solid-clean-code`
-- chosen architecture skill
-
-## 11. `temper-docs`
+## 9. `temper-docs`
 
 **Role:** final documentation agent.
 
@@ -323,18 +282,21 @@ Angular path:
 - `README.md`
 - `Docs/SYSTEM.md`
 - `Docs/ARCHITECTURE.md`
-- `Docs/API.md`
 - `Docs/CHANGELOG.md`
+
+`Docs/API.md` is **not** one of its outputs — `temper-architect` extracts it from the built backend
+and the docs agent links to it.
 
 ### Key boundaries
 
-- no code
+- no code, and it does not read code
 - no review work
-- no duplication of architect reference documents
+- no duplication of any document another agent owns — it links and summarizes in one line
 
 ### Main skills
 
-- none
+- `document-ownership`
+- `docs-document-templates`
 
 ## How agents relate to each other
 
@@ -344,10 +306,8 @@ The default progression is:
 2. `temper-analyst`
 3. `temper-architect`
 4. `temper-tasks`
-5. `temper-plan`
-6. implementation agents (`temper-backend`, `temper-frontend`, `temper-tester`, `temper-devops`)
-7. `temper-review`
-8. `temper-docs`
+5. implementation agents (`temper-backend`, `temper-frontend`, `temper-tester`, `temper-devops`)
+6. `temper-docs`
 
 For an **existing codebase with no PRD (brownfield)**, `temper-discovery` runs first —
 between `temper-friday` and `temper-analyst` — to produce the AS-IS `Docs/Discovery/`
@@ -359,9 +319,7 @@ The greenfield progression, for reference:
 2. `temper-analyst`
 3. `temper-architect`
 4. `temper-tasks`
-5. `temper-plan`
-6. implementation agents (`temper-backend`, `temper-frontend`, `temper-tester`, `temper-devops`)
-7. `temper-review`
-8. `temper-docs`
+5. implementation agents (`temper-backend`, `temper-frontend`, `temper-tester`, `temper-devops`)
+6. `temper-docs`
 
 FRIDAY manages the transitions and approval gates between those steps.

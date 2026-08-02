@@ -18,6 +18,7 @@ When loaded, it is authoritative for:
 - Task-file execution prompts.
 - Approved direct-action implementation prompts.
 - Bugfix prompts without a task file.
+- Delegating a `stale` task and handling an `obsolete` one.
 - Implementation-agent recovery prompts.
 - Prompt-failure correction for implementation agents.
 - Implementation-agent pre-delegation checks.
@@ -57,6 +58,94 @@ The implementation agent resolves its task metadata from `Plan/INDEX.md`, reads 
 `Location` that does not exist — that is correct behavior, not a failure to work around. Never
 re-delegate the same task with the scope spelled out in the prompt, and never paste the task's
 content into the prompt to unblock it. Fix the `Plan/` inconsistency first, via `temper-tasks`.
+
+## Stale Tasks
+
+A task is `stale` when an approved specification change moved or removed **some** of the criteria it
+implements, while others survive. The code exists and part of it no longer matches the specification.
+
+**Delegate it exactly like any other task — same prompt, nothing added:**
+
+```text
+Implement task create-product-entity: Add Product to Inventory (user-story register-new-product, Backend)
+```
+
+FRIDAY must not add what changed, what the criteria used to say, why the user changed them, or that
+the task is a reimplementation. **The agent already has all of it**: the task file carries a
+`Stale since:` block itemizing which of its criteria moved and what the previous requirement was,
+and the story carries the criteria as they read now. Restating any of that in the prompt gives the agent a second, less precise copy of
+something it is about to read anyway — and a prompt that contradicts a file is how an agent ends up
+satisfying neither.
+
+**Do not use the Recovery Contract for a stale task.** Recovery says *continue, do not regenerate
+completed work* — which is precisely wrong here. The completed work is the part that no longer
+matches. A stale task is a normal delegation of work that happens to have prior output.
+
+Before delegating, confirm the change that produced the `stale` status was actually applied. A task
+marked `stale` while a delta is still pending means the specification has not moved yet, and the
+agent would reimplement against the old criteria.
+
+## Obsolete Tasks
+
+A task is `obsolete` when an approved change removed **every** criterion it implemented — it has
+nothing left to do, and its code implements behaviour nobody asks for anymore.
+
+A task that lost only *some* of its criteria is `stale`, not `obsolete`: it is still required for
+the ones that survive, and it gets delegated normally.
+
+**Never delegate an obsolete task.** Not to implement it, not to review it, and above all not to
+delete the code it produced. Whether that implementation comes out is the user's decision — it may
+still be used elsewhere, or worth keeping. Deleting code because a criterion disappeared is exactly
+what this state exists to prevent.
+
+FRIDAY surfaces it and waits, quoting what the task implemented from its `Obsolete since:` block so
+the user can actually decide:
+
+```text
+Task apply-order-discount is obsolete — the criterion it implemented was removed by
+product-discounts. The implementation is still in the codebase.
+
+It implemented: an order could carry at most one discount.
+Removed because: superseded by product-level discounts.
+
+Do you want it removed, or kept?
+```
+
+**Never present an obsolete task without what it implemented.** "Some code implements something that
+was removed — remove it?" is not a question anyone can answer. That block is the only surviving
+record of the behaviour, since the criterion itself was deleted from the story.
+
+If the user decides to remove it, that is a new explicitly approved direct action with its own
+prompt — never a delegation of the obsolete task itself.
+
+## Bugs and refactors — choose the path before delegating anything
+
+A bug or a refactor can be handled two ways, and **the user picks**:
+
+| Path | What happens |
+|---|---|
+| **Direct action** | Delegate now with the Bugfix Contract below. No artifact, no task, no tracking |
+| **Work item** | Delegate to `temper-tasks`, which creates the `BUG.md` or `REFACTOR.md` and its tasks. Implementation happens later, task-driven, like any other work |
+
+Present both and ask. Do not pick for the user, and **never infer the path from how big the work
+looks** — an estimate is exactly the wrong basis for this decision.
+
+```text
+This can go two ways:
+
+• Fix it directly — I delegate it now, no task file, nothing tracked in Plan/.
+• Track it as a work item — temper-tasks writes it up with its own tasks, and it moves
+  through the normal review flow.
+
+Which do you want?
+```
+
+Once the user answers, that answer is the mode: a direct fix uses the contract below, a work item
+goes to `temper-tasks` and nothing is delegated to an implementation agent in this turn.
+
+If `temper-tasks` reports back that the request is **not** a bug — a functional problem no criterion
+covers — route it to the analyst as it says, and do not fall back to a direct bugfix. That fallback
+is what puts unspecified behaviour into the code.
 
 ## Bugfix Contract
 
@@ -126,6 +215,37 @@ Instruction: Complete the task using this clarification.
 
 Do not resend large restated context if one missing clarification is enough.
 
+## Frontend work that consumes endpoints — settle the contract source first
+
+Before delegating a frontend task that calls backend endpoints, the frontend needs the endpoint
+contract, and there are two legitimate ways to give it one. **Raise the choice as soon as the
+backend exposing those endpoints is complete and frontend work is next** — not when the frontend
+is already running, and never only because the user thought to ask.
+
+| Path | What happens |
+|---|---|
+| **Generate `Docs/API.md`** | Delegate to `temper-architect`, which extracts the endpoint reference from the built backend. The frontend builds against the file, and it stays as documentation |
+| **No document** | Delegate the frontend task directly. `temper-frontend` reads the endpoint contract from the built backend code, for the endpoints its task needs |
+
+Present both and ask. There is no default in either direction:
+
+```text
+The backend endpoints for this are built. Before the frontend work:
+
+• Write Docs/API.md — the architect extracts the endpoint reference from the built code,
+  and it stays as documentation anyone can read.
+• Skip it — the frontend reads the contract straight from the backend code for the
+  endpoints it needs, and nothing gets written.
+
+Which do you want?
+```
+
+Skip the question entirely when the frontend task calls no backend endpoints, or when `Docs/API.md`
+already covers the ones it needs.
+
+**If the user chooses the document, it is generated before the frontend task is delegated**, not
+alongside it. Load `workflow/document-ownership` for what the file is and who else reads it.
+
 ## Pre-Delegation Checklist
 
 - The target agent is a task-driven implementation or execution step.
@@ -135,6 +255,10 @@ Do not resend large restated context if one missing clarification is enough.
 - No file paths, skill names, or internal instructions are included.
 - No acceptance criteria, class names, DTO names, or layer guidance are included.
 - If this is recovery, the prompt tells the agent to continue from existing work.
+- If the task is `stale`, the prompt is the ordinary task-file prompt — no mention of the change, no prior criteria, and not the recovery form.
+- The task is not `obsolete`. An obsolete task is never delegated.
+- No approved change is waiting to be applied. Apply it first — this task may be one it makes `stale`.
+- If this is frontend work consuming backend endpoints, the contract source is already settled.
 
 If any check fails, rewrite to the smallest prompt that preserves the missing information.
 

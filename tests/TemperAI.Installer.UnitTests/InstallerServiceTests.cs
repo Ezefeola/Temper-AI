@@ -300,11 +300,6 @@ public sealed class InstallerServiceTests
 
         // Non-skill paths the agent mentions must be left untouched.
         Assert.Contains("Docs/Application/Architecture/backend-config.md", backendAgent);
-
-        // temper-review uses the bare backtick form (`backend/dotnet/api`); it must flatten too.
-        string reviewAgent = File.ReadAllText(Path.Combine(agentsPath, "temper-review.md"));
-        Assert.Contains("`backend-dotnet-api`", reviewAgent);
-        Assert.DoesNotContain("`backend/dotnet/api`", reviewAgent);
     }
 
     [Fact]

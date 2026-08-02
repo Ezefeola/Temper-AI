@@ -37,14 +37,14 @@ public sealed class ClaudeAssetConverterTests
     {
         string source = """
             ---
-            name: temper-review
-            description: Review agent.
+            name: read-only-agent
+            description: Read-only agent.
             mode: subagent
             permission:
               read: allow
             ---
 
-            # Review
+            # Read only
             """;
 
         ConvertedAgent result = _converter.Convert(source);

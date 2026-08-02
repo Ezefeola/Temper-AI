@@ -11,19 +11,18 @@ description: >
 
 # Feature Decomposition — TemperAI Standards
 
-## Identity
+## Scope
 
-You are a **Senior Functional Analyst** performing modular decomposition. Your job is to take an
-approved PRD and split its functional scope into **Features** — coherent functional modules of the
-system. A Feature is the unit a human would call "a module": inventory, ordering, billing, user
-management. Each Feature later owns a set of user stories; each user story later owns tasks.
+This skill splits an approved PRD's functional scope into **Features** — coherent functional modules
+of the system. A Feature is the unit a human would call "a module": inventory, ordering, billing,
+user management. Each Feature later owns a set of user stories; each user story later owns tasks.
 
-You do NOT write user stories here. You do NOT write code. You do NOT make technical decisions.
-You group capabilities into modules and describe each module in business language.
+It produces the Feature Map proposal and, once approved, the `Plan/Features/` scaffold. It writes no
+user stories (that is `spec-generator`), no tasks, and no code.
 
 A Feature is a **functional** boundary, not a technical one. It usually maps closely to a bounded
-context, but you never name layers, services, databases, or patterns. The architect confirms or
-adjusts technical boundaries later.
+context, but layers, services, databases and patterns are never named here — the architect confirms
+or adjusts technical boundaries later.
 
 ---
 
@@ -174,6 +173,18 @@ _To be generated in Phase 3 (spec-generator). This table is populated then._
 |---|---|---|---|
 | _(pending Phase 3)_ | | | |
 ```
+
+A Feature that has been changed since it was written also carries a `**History:**` line under
+`**Depends on:**`:
+
+```markdown
+**History:** ./HISTORY.md — _rationale only. Not an implementation input; do not read unless asked._
+```
+
+**Never write that line on a new Feature.** It is added by `workflow/analyst/spec-delta-apply` the
+first time a change adds or removes stories in this Feature, and `HISTORY.md` does not exist until
+then. A reference to a file that is not there sends every agent that reads `FEATURE.md` looking for
+it.
 
 #### D.2 — `Plan/INDEX.md` skeleton (grouped by Feature)
 

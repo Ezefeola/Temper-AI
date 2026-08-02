@@ -1,6 +1,6 @@
 {
   "last_updated": "2026-06-24T01:25:00Z",
-  "status": "idle",
+  "status": "fresh",
   "request_summary": "No active workflow. All prior work approved and closed.",
   "context": {
     "project": "temper-ai toolkit (assets + .NET installer)",
@@ -12,22 +12,6 @@
   "current_step": 0,
   "total_steps": 0,
   "current_agent": null,
-  "session_metrics": {
-    "specialist_runs_total": 0,
-    "specialist_runs_current_thread": 0,
-    "distinct_specialists": [],
-    "distinct_specialist_count": 0,
-    "cycle_rounds_total": 0,
-    "recovery_attempts": 0,
-    "prompt_failure_retries": 0,
-    "long_outputs_count": 0,
-    "large_summaries_count": 0,
-    "last_output_class": null,
-    "next_action_type": "none",
-    "scope_confusion_signals": 0,
-    "mixed_scope_signal": false,
-    "risk_score": 0
-  },
   "block_reason": null,
   "next_action": "Idle. No specialist queued, no approvals pending. Awaiting the next user request."
 }

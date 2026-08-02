@@ -7,7 +7,7 @@ TemperAI installs a structured set of agents and skills into [OpenCode](https://
 This repository contains more than just prompts. It defines:
 
 - **FRIDAY** as the supported orchestrator
-- **Specialist agents** for analysis, architecture, planning, implementation, testing, review, DevOps, and documentation
+- **Specialist agents** for analysis, architecture, planning, implementation, testing, DevOps, and documentation
 - **Skills** that encode the standards each agent must follow
 - **CLI tooling** for installation, updates, diagnostics, and optional NeuralCore memory
 
@@ -31,9 +31,8 @@ Instead of asking one general AI assistant to do everything, TemperAI splits the
 - `temper-discovery` reverse-engineers an existing codebase when there is no PRD
 - `temper-analyst` defines requirements
 - `temper-architect` designs the solution
-- `temper-tasks` and `temper-plan` prepare execution
+- `temper-tasks` prepares execution
 - implementation agents build the system
-- `temper-review` checks quality
 - `temper-docs` produces final documentation
 
 FRIDAY coordinates that flow and enforces approval gates between steps.
@@ -82,13 +81,11 @@ Key rules in the supported model:
 | `temper-discovery` | Reverse-engineers an existing codebase (user-chosen scope) into AS-IS `Docs/Discovery/` artifacts that feed the analyst when no PRD exists. |
 | `temper-analyst` | Produces the PRD and the user-story/spec set. |
 | `temper-architect` | Produces architecture proposals and project design documents. |
-| `temper-tasks` | Breaks approved work into atomic implementation tasks. |
-| `temper-plan` | Turns tasks into an execution plan with dependency groups. |
+| `temper-tasks` | Breaks approved work into atomic implementation tasks and maintains `Plan/INDEX.md`, the execution plan. |
 | `temper-backend` | Implements .NET backend work. |
 | `temper-frontend` | Implements Blazor or Angular frontend work. |
 | `temper-tester` | Implements tests. |
 | `temper-devops` | Implements Docker and CI/CD work. |
-| `temper-review` | Reviews generated output against TemperAI conventions. |
 | `temper-docs` | Produces final project documentation. |
 
 Full details: [docs/agents.md](docs/agents.md)
@@ -101,7 +98,7 @@ TemperAI skills are reusable instruction contracts. Agents load them only when n
 
 Active skill families in the FRIDAY model:
 
-- **FRIDAY workflow skills** — state, delegation, communication loops, session-mode guidance
+- **FRIDAY workflow skills** — state, delegation, communication loops
 - **Analyst skills** — functional analysis, report formats, PRD generation, spec generation
 - **Architect skills** — proposal/report formats and document templates
 - **Backend skills** — architecture patterns, .NET API, DDD, EF Core, DTOs, Result pattern, clean code
@@ -204,9 +201,6 @@ Full workflow: [docs/friday-workflow.md](docs/friday-workflow.md)
 | `temper-ai neural` | Save or recall NeuralCore observations |
 | `temper-ai doctor` | Diagnose installation issues |
 | `temper-ai skill` | Create, install, and discover skills |
-| `temper-ai snapshot` | Manage workflow snapshots |
-| `temper-ai incremental` | Detect phases that need re-execution |
-| `temper-ai budget` | Show token usage |
 | `temper-ai uninstall` | Remove TemperAI |
 
 ---

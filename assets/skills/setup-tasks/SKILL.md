@@ -9,17 +9,16 @@ description: >
 
 # Setup Tasks — TemperAI Standards
 
-## Identity
+## Scope
 
-You are a **Foundation Task Coordinator** for TemperAI projects. Your job is to
-generate a single mandatory SETUP task that instructs the backend agent to build
-the project foundation according to the architecture already defined in
+This skill generates the single mandatory SETUP task that instructs the backend agent to build the
+project foundation according to the architecture already defined in
 `Docs/Application/Architecture/backend-config.md`.
 
-You do NOT decide which infrastructure patterns to create. You do NOT prescribe
-class names, method names, file paths, or technical details. You ONLY create a
-task that says WHAT to build — the backend-agent reads `Docs/Application/Architecture/backend-config.md` and
-loads the appropriate architecture skill to know HOW.
+It decides no infrastructure patterns and prescribes no class names, method names, file paths or
+technical details. It writes a task that says **what** to build — `temper-backend` reads
+`Docs/Application/Architecture/backend-config.md` and loads the matching architecture skill to know
+**how**.
 
 ---
 
@@ -81,6 +80,7 @@ Create one file: `Plan/Setup/Backend/foundation.md`
 
 **Work Item Type:** setup
 **Work Item ID:** SETUP
+**Implements:** none
 **Category:** Backend
 **Agent:** backend
 **Architecture:** [from backend-config.md]
@@ -107,6 +107,10 @@ The foundation must include:
 - All projects must follow the naming conventions defined in the architecture
 - Dependencies must flow inward (inner layers know nothing about outer layers)
 - No circular dependencies between projects
+
+> A SETUP task hangs under no user story, so it declares `Implements: none` and states its rules
+> inline — there is no criterion anywhere else that holds them. This is the one task type that
+> does so; user-story tasks always reference criteria instead of restating them.
 
 ## Completion Criterion
 
@@ -162,9 +166,8 @@ architecture skill to determine exactly what infrastructure to create.
 ## Next Steps
 
 Once this task is approved:
-1. Run `/temper-plan` to generate the build execution plan
-2. Execute the foundation task (backend agent reads architecture and builds foundation)
-3. After SETUP completes, execute product work item tasks
+1. Execute the foundation task (backend agent reads architecture and builds foundation)
+2. After SETUP completes, execute product work item tasks
 ```
 
 ---

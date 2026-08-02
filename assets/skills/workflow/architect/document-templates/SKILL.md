@@ -30,14 +30,14 @@ Canonical architecture pattern values for machine-readable architect outputs:
 | `domain-model.md` | Entities, aggregates, events, relationships, Mermaid diagrams — per `ddd/documents` skill | Code snippets, implementation patterns |
 | `system-architecture.md` | Component diagram, bounded contexts, integrations — per `ddd/documents` skill | Code snippets, implementation patterns |
 | `architectural-plan.md` | Full reasoning, root cause, proposed solution, impact, risks, alternatives, overridden decisions | Code snippets, skill names |
-| `api-contracts.md` | Endpoint table (method, route, request/response), DTO shapes with domain types, error conditions — extracted from built backend | Code snippets, C# types, implementation patterns |
+| `Docs/API.md` | Endpoint table (method, route, request/response), DTO shapes with domain types, error conditions — extracted from built backend | Code snippets, C# types, implementation patterns |
 
 ## General Document Rules
 
 - Required documents (`backend-config`, `frontend-config`, `DDD-Vocabulary`) are generated automatically in Mode A after proposal confirmation and after optional document selection is captured
 - Optional documents are ONLY generated if the user explicitly selected them
 - Mode B has no required documents; `architectural-plan.md` is optional
-- `api-contracts.md` is generated ONLY when the user explicitly requests it after final OK — extracted from the built backend code
+- `Docs/API.md` is extracted from the built backend code when the user chooses it. The orchestrator raises that choice on its own once the backend exposing the endpoints is complete and frontend work is next — the architect never has to be asked twice, and never generates it unprompted. It is the project's single endpoint reference; load `workflow/document-ownership` before writing it
 - Do NOT generate extra documents beyond what was confirmed
 - NEVER list skill names in any document
 - NEVER tell another agent which skills to load
@@ -46,19 +46,13 @@ Canonical architecture pattern values for machine-readable architect outputs:
 
 ### Document Responsibility Separation
 
-The architect generates **authoritative reference documents** under `Docs/Application/`. The docs agent generates
-**developer guides and business overviews** in `Docs/`. They do NOT overlap:
+Which agent owns which document, and the rule that keeps two agents from writing the same content,
+live in **`workflow/document-ownership`** — one table for the whole project. Load it before
+generating or extending any document.
 
-| Architect generates | Docs agent generates |
-|---|---|
-| `Docs/Application/Architecture/architecture-decision.md` — ADR with full reasoning | `ARCHITECTURE.md` — code conventions, testing, deployment |
-| `Docs/Application/Domain/domain-model.md` — DDD model with Mermaid | `SYSTEM.md` — business overview, users, flow |
-| `Docs/Application/System/system-architecture.md` — bounded contexts, integrations | `API.md` — endpoint reference |
-| `Docs/Application/Architecture/backend-config.md` — machine-readable config | `CHANGELOG.md` — version history |
-| `Docs/Application/Architecture/frontend-config.md` — machine-readable config | `README.md` — project setup |
-| `Docs/Application/System/api-contracts.md` — extracted from built backend | |
-
-The docs agent **links** to architect reference docs instead of duplicating their content.
+Do not restate the ownership table here. It used to be written out in this skill *and* twice in
+`temper-docs`, and the copies drifted: the one the docs agent read was missing three documents,
+including the endpoint reference, so both agents produced one.
 
 ---
 
@@ -265,13 +259,15 @@ Written to `Docs/Application/Architecture/architectural-plan.md`.
 
 ---
 
-## Template: `api-contracts.md`
+## Template: `Docs/API.md`
 
-Shared API contract extracted from the built backend code. Used by the frontend agent
-to ensure endpoint compatibility. Generated ONLY when user explicitly requests it
-after all build steps are approved and the backend is complete.
+The project's single endpoint reference, extracted from the built backend code. `temper-frontend`
+builds against it and a developer reads it to call the API. Generated when the user chooses it —
+the orchestrator raises that choice once the backend exposing the endpoints is complete and frontend
+work is next. See `workflow/document-ownership` for the choice and its alternative.
 
-Written to `Docs/Application/System/api-contracts.md`.
+Written to `Docs/API.md`. Extend it in place when later backend work adds endpoints; never rewrite
+it from scratch and never drop endpoints already documented.
 
 **Domain type reference (NOT C# types — use these domain types in DTO shapes):**
 
@@ -286,7 +282,7 @@ Written to `Docs/Application/System/api-contracts.md`.
 | `enum:[TypeName]` | Fixed set of values | enum:OrderStatus, enum:PaymentMethod |
 
 ```markdown
-# API Contracts — [Project Name]
+# API Documentation — [Project Name]
 
 > Generated by TemperAI — temper-architect
 > Extracted from: [list of controller files read]
@@ -391,7 +387,7 @@ Written to `Docs/Application/System/api-contracts.md`.
 [Only include if the API actually supports search/filter/pagination]
 ```
 
-**Rules for generating api-contracts.md:**
+**Rules for generating `Docs/API.md`:**
 
 1. **Extract from built backend code** — read all controller files in the API project to derive actual endpoints
 2. **Use domain types, never C# types** — `identifier` not `Guid`, `text` not `string`, `number` not `decimal`

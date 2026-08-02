@@ -13,7 +13,7 @@
 | `friday-analyst-communication` | FRIDAY ↔ analyst loop contract |
 | `friday-architect-communication` | FRIDAY ↔ architect loop contract |
 | `friday-implementation-delegation` | FRIDAY ↔ implementation-agent delegation contract |
-| `friday-session-mode-recommendation` | Recommends `clean session` vs `continue here` |
+| `friday-work-status` | What FRIDAY reads and reports when asked how the work is going |
 
 ## Discovery
 
@@ -31,6 +31,9 @@
 | `analyst-prd-template` | PRD generation template |
 | `feature-decomposition` | Feature (module) decomposition from the approved PRD |
 | `spec-generator` | User-story/spec generation, grouped under Features |
+| `spec-delta` | Change proposal: a `DELTA.md` next to each affected artifact, the reconciliation question, and the approval stop |
+| `spec-delta-apply` | Applies an approved change: merges the delta, records rationale in `HISTORY.md`, resolves affected tasks to `stale` or `obsolete` |
+| `elicitation-log` | Durable log of the elicitation conversation — gaps and ambiguities, and the batch cycle that fills it (shared with the orchestrator) |
 
 ## Architect
 
@@ -94,6 +97,7 @@ data-access leaves are grouped under `backend/dotnet/orms/ef-core/`.
 | Skill (source path) | Description |
 |---|---|
 | `ddd/ubiquitous-language` | Ubiquitous language understanding |
+| `ddd/documents` | Templates and rules for `DDD-Vocabulary.md`, `domain-model.md`, and `system-architecture.md` — loaded by `temper-architect` when generating them |
 
 ## Frontend
 
@@ -108,6 +112,22 @@ data-access leaves are grouped under `backend/dotnet/orms/ef-core/`.
 | `angular-material` | Angular Material standards |
 | `scss` | SCSS standards |
 
+## Tasking and workflow
+
+| Skill | Description |
+|---|---|
+| `criterion-format` | Canonical `### Criterion:` block — its identifier, its statement, and its `Happy` / `Edge` / `Error` scenarios |
+| `setup-tasks` | Foundational setup-task generation for new projects |
+| `bug-refactor-items` | `BUG.md` and `REFACTOR.md` format, and the triage that decides whether a bug declares a criterion |
+| `task-lifecycle` | Canonical task status flow and readiness/completion procedures for implementation agents |
+| `document-ownership` | Which agent produces which project document, and the link-never-duplicate rule |
+
+## Documentation
+
+| Skill | Description |
+|---|---|
+| `docs-document-templates` | Templates for `README.md`, `ARCHITECTURE.md`, `SYSTEM.md`, and `CHANGELOG.md` |
+
 ## Testing and DevOps
 
 | Skill | Description |
@@ -115,8 +135,6 @@ data-access leaves are grouped under `backend/dotnet/orms/ef-core/`.
 | `dotnet-testing` | Backend and component testing guidance |
 | `docker` | Docker and compose standards |
 | `github-actions` | GitHub Actions standards |
-| `setup-tasks` | Foundational setup-task generation for new projects |
-| `task-lifecycle` | Canonical task status flow and readiness/completion procedures for implementation agents |
 
 ## Notes
 

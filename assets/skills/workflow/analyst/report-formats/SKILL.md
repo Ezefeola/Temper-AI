@@ -2,10 +2,10 @@
 name: analyst-report-formats
 description: >
   All structured report formats used by the temper-analyst agent across
-  Phase 1 (PRD), Phase 2 (Features), and Phase 3 (Spec). Contains every report template the
-  analyst emits during its workflow: startup, input synthesis, delta analysis,
-  gap reports, resolution status, contradictions, completeness checklist,
-  and phase completion reports.
+  Phase 1 (PRD), Phase 2 (Features), Phase 3 (Spec), and Phases 4-5 (specification change).
+  Contains every report template the analyst emits during its workflow: startup, input
+  synthesis, delta analysis, gap reports, resolution status, contradictions, completeness
+  checklist, and phase completion reports.
 ---
 
 # Analyst Report Formats
@@ -25,8 +25,12 @@ Emitted when the analyst is activated for Phase 1.
    Mission: Elicit requirements → generate Docs/Functional-Analysis/PRD.md
    Skill loaded: functional-analysis
    Existing PRD: [yes — will perform delta analysis first | no — full elicitation required]
+   Elicitation log: [answered items pending processing: N | open items pending answers: N | none — new log]
    Input received: [one-line summary of what the orchestrator passed]
 ```
+
+The elicitation log line is read from `Docs/Functional-Analysis/elicitation.md`, not from memory or
+from the orchestrator's prompt. On a fresh session it is the only record of what was already asked.
 
 ---
 
@@ -60,17 +64,23 @@ What I still need:
 
 Emitted only if `Docs/Functional-Analysis/PRD.md` already exists. Compares existing PRD with new input.
 
+Sections, order, and vocabulary match `workflow/analyst/spec-delta` — one shape for "what changes"
+across the whole workflow, so nobody has to learn two.
+
 ```
 📊 Delta analysis report — Docs/Functional-Analysis/PRD.md exists
 
-➕ Additions ([N]):
+➕ ADDED ([N]):
   - [capability]
 
-➖ Removals ([N]):
+✏️ MODIFIED ([N]):
   - [capability]
+      Was: [what the PRD says today, one line]
+      Why: [the business reason it changes]
 
-✏️ Modifications ([N]):
-  - [what it was] → [what it should be now]
+➖ REMOVED ([N]):
+  - [capability]
+      Why: [the business reason it goes]
 
 ⚠️ Conflicts requiring resolution ([N]):
   - [description of the contradiction and its impact]
@@ -78,7 +88,26 @@ Emitted only if `Docs/Functional-Analysis/PRD.md` already exists. Compares exist
 → Awaiting orchestrator confirmation to proceed.
 ```
 
+**`Was:` and `Why:` are required on every MODIFIED and REMOVED item**, exactly as in a `DELTA.md`.
+Without them the report says the PRD changed and loses the only thing worth keeping — the reason.
+
 > If no PRD exists, skip this report and go directly to the Gap Report.
+
+### This report is not a delta
+
+Same vocabulary, different object. This is a **screen report** about the PRD, emitted before the
+PRD is rewritten in Phase 1. It writes no `DELTA.md`, creates no `Changes/` folder, registers
+nothing in `Plan/INDEX.md`, and stops at no gate of its own.
+
+| | Delta analysis (Phase 1.2) | Change proposal (Phase 4) |
+|---|---|---|
+| Target | `PRD.md` | A Feature, a story, or a criterion in `Plan/` |
+| Produces | A report on screen | `DELTA.md` files, registered and applied |
+| Touches tasks | Never | Marks them `stale` / `obsolete` |
+
+If the request changes something that already exists in `Plan/`, it is Phase 4 — not a PRD
+regeneration. Rewriting a story through a new PRD pass destroys the record of what changed and
+silently invalidates the tasks built from it.
 
 ---
 
@@ -134,17 +163,24 @@ GAP-00N [BLOCKING]
 ─────────────────────────────────────────────────────────────
 Total gaps: [N] — BLOCKING: [N] | IMPORTANT: [N] | CLARIFYING: [N]
 
-→ Please return this report with answers filled in for each gap.
+Written to: Docs/Functional-Analysis/elicitation.md (Round [N])
+
+→ Ask the user these gaps in batches and transcribe the answers into that log.
 → I will not proceed to PRD generation until all BLOCKING gaps are resolved.
 → Any ambiguity affecting behavior, scope, rules, actors, workflows, or acceptance criteria must be treated as BLOCKING.
 → If any answer is partial or still ambiguous, I will emit follow-up questions instead of assuming the missing behavior.
 ```
 
+**The report is the summary; the log is the source.** Every gap here must already exist as an `open`
+item in the log before this report is emitted — the orchestrator asks from the file, not from this
+text. Load `elicitation-log`.
+
 ---
 
 ## 5. Resolution Status Report (Phase 1.4)
 
-Emitted when the orchestrator returns answers to a gap report.
+Emitted when the orchestrator reports that the elicitation log is fully answered. Read the `answered`
+items in the log first — that is where the answers are.
 
 ```
 📬 Gap resolution status
@@ -266,7 +302,31 @@ Do not emit this completion report if any materially relevant functional ambigui
 
 ---
 
-## 9. Phase 3 Startup Report (Phase 3.1)
+## 9. Phase 2 Startup Report (Phase 2.1)
+
+Emitted when the analyst is activated for Phase 2 (Feature decomposition).
+
+```
+🧩 temper-analyst (Phase 2: Features) starting
+   Skill loaded: feature-decomposition
+   Input: Docs/Functional-Analysis/PRD.md (approved)
+   Mission: Group the PRD §4 capabilities into Features and propose the Feature Map
+```
+
+If the orchestrator did not load the feature-decomposition skill, emit:
+
+```
+⚠️ Phase 2 requires feature-decomposition skill
+
+The orchestrator did not load the feature-decomposition skill. Please re-invoke with:
+  temper-analyst + feature-decomposition skill loaded
+```
+
+Stop and wait. Do not proceed without the skill.
+
+---
+
+## 10. Phase 3 Startup Report (Phase 3.1)
 
 Emitted when the analyst is activated for Phase 3 (Spec generation).
 
@@ -274,8 +334,12 @@ Emitted when the analyst is activated for Phase 3 (Spec generation).
 📝 temper-analyst (Phase 3: Spec) starting
    Skill loaded: spec-generator
    Input: Docs/Functional-Analysis/PRD.md (approved) + Plan/Features/ (approved Feature Map)
+   Ambiguity logs with answers pending: [list of story slugs, or "none"]
    Mission: Generate user stories inside each Feature's User-Stories/ folder
 ```
+
+Any story whose `AMBIGUITIES.md` holds `answered` items is resumed work: process those answers before
+writing anything new for it. A prior session stopped there.
 
 If the orchestrator did not load the spec-generator skill, emit:
 
@@ -290,7 +354,7 @@ Stop and wait. Do not proceed without the skill.
 
 ---
 
-## 10. Phase 3 Ambiguity Stop Report
+## 11. Phase 3 Ambiguity Stop Report
 
 Emitted when the PRD or an in-progress story leaves unresolved ambiguity that still affects behavior,
 scope, rules, actors, workflows, or acceptance criteria.
@@ -306,17 +370,24 @@ AMB-001 [BLOCKING]
 
 [continue for all blocking ambiguities...]
 
+Written to: Plan/Features/[feature-slug]/User-Stories/[story-slug]/AMBIGUITIES.md (Round [N])
+
+→ Ask the user these ambiguities in batches and transcribe the answers into that log.
 → Specification generation is paused until these ambiguities are resolved.
 ```
+
+**The report is the summary; the log is the source.** Every ambiguity here must already exist as an
+`open` item in that story's log before this report is emitted. Load `elicitation-log`.
 
 Do NOT continue writing specs while this report has unresolved items.
 If an answer only partially resolves an ambiguity, emit a follow-up ambiguity stop report instead of assuming the missing behavior.
 
 ---
 
-## 11. Phase 3 Ambiguity Resolution Status Report
+## 12. Phase 3 Ambiguity Resolution Status Report
 
-Emitted when the orchestrator returns answers to a Phase 3 ambiguity stop report.
+Emitted when the orchestrator reports that the story's ambiguity log is fully answered. Read the
+`answered` items in that log first — that is where the answers are.
 
 ```
 📬 Phase 3 ambiguity resolution status
@@ -340,7 +411,7 @@ Do not mark an ambiguity resolved if the answer still leaves materially relevant
 
 ---
 
-## 12. Phase 3 Completion Report (Phase 3.6)
+## 13. Phase 3 Completion Report (Phase 3.6)
 
 Emitted after user story files are generated inside their Features.
 
@@ -366,3 +437,30 @@ Output:
 ```
 
 Do not emit this completion report if any materially relevant functional ambiguity remains unresolved.
+
+---
+
+## 14. Phase 4 / Phase 5 Startup Reports (specification change)
+
+Emitted when the analyst is activated to change a specification that already exists.
+
+```
+🔄 temper-analyst (Phase 4: Change Proposal) starting
+   Skills loaded: spec-delta + criterion-format
+   Target: [what the request changes, one line]
+   Mission: Propose the change as deltas. Apply nothing.
+```
+
+```
+🔧 temper-analyst (Phase 5: Change Application) starting
+   Skills loaded: spec-delta-apply + criterion-format
+   Change: [change-slug] (approved)
+   Mission: Apply the change to the specification and its tasks.
+```
+
+The substantive reports for these phases — the change proposal and the change application report —
+live in `workflow/analyst/spec-delta` and `workflow/analyst/spec-delta-apply`. They are not
+duplicated here: their format is inseparable from the procedure that produces them.
+
+If the phase's skill was not loaded, stop and say so rather than improvising the format, exactly as
+Phase 3 does.

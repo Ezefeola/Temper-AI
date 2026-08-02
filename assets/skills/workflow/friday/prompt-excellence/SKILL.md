@@ -145,7 +145,7 @@ Response: save minimal state, recommend `clean session`, and delegate only from 
 Context starvation signals:
 
 - The specialist cannot identify the user goal, phase, expected output, or approval boundary.
-- FRIDAY omitted the raw user answer needed for an active analyst or architect loop.
+- FRIDAY omitted the raw user answer needed for an active architect loop, a Phase 2 Feature-Map reply, or a Phase 4 change approval. (Analyst Phase 1 and Phase 3 answers never travel in a prompt — they are in the elicitation log, and the handoff carries its path instead.)
 - Recovery lacks the exact failure or what partial work already exists.
 
 Response: add only the missing domain fact, raw answer, failure detail, or approved boundary. Do not resend the whole history.

@@ -27,7 +27,7 @@ description: >
     {
       "step": 1,
       "agent": "temper-analyst",
-      "phase": "phase-1-prd | phase-2-features | phase-3-specs | null",
+      "phase": "phase label defined by that agent's communication skill, or null",
       "description": "one line description",
       "status": "complete | pending | in-cycle",
       "output": "file path or null"
@@ -48,70 +48,32 @@ description: >
     { "task_id": "create-product-entity", "work_item_type": "user-story", "work_item_id": "register-new-product", "category": "Backend", "agent": "temper-backend", "title": "description", "status": "complete", "location": "Plan/Features/inventory-management/User-Stories/register-new-product/Backend/create-product-entity.md" }
   ],
   "pending_tasks": [
-    { "task_id": "implement-create-product", "work_item_type": "user-story", "work_item_id": "register-new-product", "category": "Backend", "agent": "temper-backend", "title": "description", "status": "pending", "dependencies": ["create-product-entity"], "location": "Plan/Features/inventory-management/User-Stories/register-new-product/Backend/implement-create-product.md" }
+    { "task_id": "implement-create-product", "work_item_type": "user-story", "work_item_id": "register-new-product", "category": "Backend", "agent": "temper-backend", "title": "description", "status": "pending | stale | obsolete", "dependencies": ["create-product-entity"], "location": "Plan/Features/inventory-management/User-Stories/register-new-product/Backend/implement-create-product.md" }
   ],
   "active_cycle": {
-    "agent": "temper-analyst | temper-architect",
-    "phase": "phase-1-prd | phase-2-features | phase-3-specs | null",
-    "cycle_type": "gap-resolution | feature-map-approval | spec-ambiguity-resolution | architect-loop",
-    "mode": "architectural-design | problem-solving | null",
-    "waiting_for": "gap-answer | gap-batch-send | feature-map-approval | ambiguity-answer | ambiguity-batch-send | mode-clarification | context-clarification | preference-clarification | problem-clarification | proposal-confirmation | document-selection | manual-review | none",
-    "last_report_type": "gap-report | resolution-status | feature-map-proposal | ambiguity-stop | ambiguity-resolution-status | mode-report | clarification-request | domain-analysis | problem-analysis | architectural-proposal | architectural-plan | updated-proposal | document-offer | completion-report",
-    "question_origin": "analyst | architect | null",
+    "agent": "the specialist that owns the cycle",
+    "phase": "phase label defined by that agent's communication skill, or null",
+    "cycle_type": "defined by that agent's communication skill",
+    "mode": "defined by that agent's communication skill, or null",
+    "waiting_for": "defined by that agent's communication skill, or none",
+    "last_report_type": "defined by that agent's communication skill",
+    "question_origin": "short name of the cycle agent — mirrors agent",
     "pending_interaction": {
       "surface_via": "question | plain-text",
-      "interaction_type": "analyst-gap | analyst-ambiguity | architect-clarification | architect-decision | parse-fallback",
+      "interaction_type": "defined by that agent's communication skill",
       "prompt_text": "single actionable prompt or fallback instruction",
-      "expected_reply": "single gap answer | single ambiguity answer | mode details | clarification answer | preference bucket answer | proposal confirmation/change request | document selection | manual reply",
+      "expected_reply": "one line describing what a valid reply looks like",
       "source_ref": {
-        "report_type": "gap-report | resolution-status | feature-map-proposal | ambiguity-stop | ambiguity-resolution-status | clarification-request | architectural-proposal | architectural-plan | updated-proposal | document-offer",
-        "item_id": "GAP-001 | AMB-001 | null",
+        "report_type": "defined by that agent's communication skill",
+        "item_id": "GAP-001 | AMB-001 | <change-slug> | null",
         "sequence": 1,
         "total": 3
       },
       "resume_hint": "one-line reminder of what the user still needs to answer or decide",
       "fallback_reason": "null or short explanation"
     },
-    "gap_queue": [
-      {
-        "gap_id": "GAP-001",
-        "severity": "BLOCKING | IMPORTANT | CLARIFYING",
-        "question_text": "single actionable analyst question"
-      }
-    ],
-    "collected_gap_answers": {
-      "GAP-001": "user answer captured exactly as provided"
-    },
-    "ambiguity_queue": [
-      {
-        "ambiguity_id": "AMB-001",
-        "severity": "BLOCKING",
-        "question_text": "single actionable analyst question"
-      }
-    ],
-    "collected_ambiguity_answers": {
-      "AMB-001": "user answer captured exactly as provided"
-    },
-    "current_gap_index": 0,
-    "current_ambiguity_index": 0,
-    "unresolved_blocking_gaps": 3,
+    "elicitation_log": "path of the analyst Phase 1 or Phase 3 log file, or null",
     "cycle_count": 1
-  },
-  "session_metrics": {
-    "specialist_runs_total": 2,
-    "specialist_runs_current_thread": 1,
-    "distinct_specialists": ["temper-analyst", "temper-architect"],
-    "distinct_specialist_count": 2,
-    "cycle_rounds_total": 3,
-    "recovery_attempts": 1,
-    "prompt_failure_retries": 1,
-    "long_outputs_count": 2,
-    "large_summaries_count": 1,
-    "last_output_class": "completion-report | proposal | task-result | gap-report | ambiguity-report | failure | partial-output | unclear-output | recovery-report | none",
-    "next_action_type": "none | direct-answer | output-approval | approved-next-specialist | approved-exact-continuation | analyst-cycle-input | architect-cycle-input | recovery-approval | repair-or-reset | blocked-input | change-direction",
-    "scope_confusion_signals": 1,
-    "mixed_scope_signal": false,
-    "risk_score": 3
   },
   "block_reason": null,
   "next_action": "what the next session should do"
@@ -156,40 +118,47 @@ Before resuming, delegating, or writing state, validate these fields:
 - `approved_plan[].status` must be `complete`, `pending`, or `in-cycle`.
 - `current_agent` is required when `status` is `in-progress` or a pending approval targets a specific next agent.
 - `current_execution_mode` is allowed for implementation routing and should be set when FRIDAY is delegating or awaiting approval for an implementation agent.
-- `session_metrics` is optional but allowed at the root and should be persisted once FRIDAY has enough checkpoint data to maintain session-mode recommendations safely.
-- When `session_metrics` exists, it must be an object with non-negative integer counters, a boolean `mixed_scope_signal`, and a non-negative integer `risk_score`.
+- `pending_tasks[].status` must be `pending`, `in-progress`, `pending-review`, `stale`, or `obsolete`; `completed_tasks[]` carries only completed work.
 - `block_reason` is required and non-empty when `status` is `blocked`.
+
+Validate presence, type, and agreement between fields. **Never reject a cycle value because you do not recognize it** — see Vocabulary Ownership below.
 
 If required fields are missing or contradictory, stop delegation, warn that state cannot be resumed safely, and ask for repair/reset approval or one concise clarification.
 
-## Session Metrics
+## Vocabulary Ownership
 
-`session_metrics` is the persisted summary FRIDAY uses for clean-session versus continue-here recommendation behavior.
+This skill owns the **shape** of the state file: which keys exist, their types, and which are
+required when. It does not own the **vocabulary** of a specialist cycle.
 
-Allowed fields:
+`agent`, `phase`, `cycle_type`, `mode`, `waiting_for`, `last_report_type`, `interaction_type`, and
+`source_ref.report_type` are defined by the communication skill of the agent that owns the cycle:
 
-- `specialist_runs_total`: Total completed specialist runs captured in the active workflow state.
-- `specialist_runs_current_thread`: Completed specialist runs in the current conversation thread since the latest clean restart boundary.
-- `distinct_specialists`: Distinct specialist agent names already used in the current thread.
-- `distinct_specialist_count`: Count of `distinct_specialists`.
-- `cycle_rounds_total`: Total analyst/architect cycle rounds accumulated in the active workflow.
-- `recovery_attempts`: Recovery or re-delegation attempts after unusable output, failure, or blocked continuation.
-- `prompt_failure_retries`: Retries specifically caused by FRIDAY prompt-quality failure.
-- `long_outputs_count`: Count of long specialist outputs or reports that materially increase live context load.
-- `large_summaries_count`: Count of broad FRIDAY summaries or synthesis turns that materially increase live context load.
-- `last_output_class`: Class of the most recent completed specialist output.
-- `next_action_type`: Normalized next-step class used by the recommendation policy.
-- `scope_confusion_signals`: Count of recent drift, ambiguity, duplication, or scope-blur indicators.
-- `mixed_scope_signal`: `true` when the conversation mixed materially different scopes or specialist concerns in a way that raises continuation risk.
-- `risk_score`: Computed non-negative integer summarizing continuation risk for the session-mode recommendation policy.
+- `workflow/friday/analyst-communication` for `temper-analyst`.
+- `workflow/friday/architect-communication` for `temper-architect`.
+- `workflow/friday/discovery-communication` for `temper-discovery`.
 
-Persistence rules:
+To validate any of those values, load the owning skill and check against it. A value this file does
+not list is not an error — this file lists none of them on purpose.
 
-- Older state files may omit `session_metrics`; FRIDAY may initialize it lazily from zero/default values when the next completed specialist checkpoint is written.
-- Keep `session_metrics` compact and derived. It is a summary layer, not a transcript or second workflow log.
-- Refresh `last_output_class`, `next_action_type`, and `risk_score` whenever FRIDAY writes post-execution state after a specialist completion.
-- Keep `distinct_specialists` and `distinct_specialist_count` consistent.
-- Do not store bulky excerpts, raw reports, or free-form narrative inside `session_metrics`.
+> **Why:** these enums used to be written out here *and* in each communication skill. When
+> `temper-discovery` was added, its seven cycle values landed in its own skill only, and every one of
+> them was invalid against the copy kept here — including `active_cycle.agent`, which admitted just
+> two agents. A validation that ran honestly would have blocked the entire brownfield entry. One
+> definition per value cannot drift from itself.
+
+## What Never Goes In State
+
+State describes **the work**, not the conversation about it.
+
+Never persist counters, scores, or signals about the session itself — how many specialists have run,
+how many rounds a loop took, how long an output was, how risky continuing looks. If a field can only
+be produced by observing the conversation, it does not belong here.
+
+Never persist a value that another field already determines. A count of a list that is stored next
+to it, or a score computed from other stored fields, is a second copy that can disagree with the
+first.
+
+Judgement about the live conversation is made from the live conversation, in the turn that needs it.
 
 ## Pending Step And Output Validation
 
@@ -215,6 +184,32 @@ prefix needed.
 
 Store identifiers exactly as they appear in `Plan/INDEX.md`. FRIDAY never invents, normalizes,
 shortens or renumbers an identifier — it copies what the specialist wrote.
+
+## Task Status In State
+
+Task status in state mirrors the task file. `workflow/task-lifecycle` is authoritative for the
+lifecycle itself; this section covers only what FRIDAY persists.
+
+| Status | Where it lives in state |
+|---|---|
+| `pending`, `in-progress`, `pending-review` | `pending_tasks[]` |
+| `done` | `completed_tasks[]` |
+| `stale` | `pending_tasks[]` — it is work again |
+| `obsolete` | `pending_tasks[]`, and never delegated |
+
+`stale` and `obsolete` appear only when an approved specification change is applied. When
+`temper-analyst` returns a change-application report, **move every task it names out of
+`completed_tasks[]` back into `pending_tasks[]`** with its new status, preserving `task_id`,
+`work_item_id`, `category`, `agent`, `title`, `dependencies`, and `location` exactly as they were.
+A task left in `completed_tasks[]` with a status of `stale` will never be picked up again, which is
+the failure this state was introduced to prevent.
+
+FRIDAY never assigns `stale` or `obsolete` on its own judgement about the code. It copies the
+statuses the change-application report names — nothing more.
+
+An `obsolete` task is a user decision, never a delegation. Keep it in `pending_tasks[]`, surface it,
+and leave it there until the user decides. It never blocks a dependent task: an `obsolete`
+dependency is treated as satisfied, because the behaviour it guarded is no longer required.
 
 ## Applying A Rename Map
 
@@ -244,8 +239,9 @@ Before routing between workflow phases, enforce these prerequisites:
 - Analyst Phase 2 may start only after analyst Phase 1 is complete and the PRD output has been approved or the user explicitly approves a change-direction exception.
 - Architect routing for normal project architecture may start only after Phase 2 specs are complete or the user explicitly changes direction with approval.
 - Task generation may start only after required requirements/spec and architecture outputs are complete and approved.
-- Plan generation may start only after task generation is complete and approved.
 - Implementation agents may start only from an approved plan/task, an explicitly approved direct-action path, or an explicitly approved direct bugfix/recovery path.
+- No implementation may start while a change is approved and unapplied (`waiting_for: "change-application"`). Apply the change first — the task about to be delegated may be one the change makes `stale`.
+- Analyst Phase 5 requires an approved Phase 4 proposal. Never delegate application for a change the user has not approved.
 
 If a prerequisite is missing, do not delegate. Report the missing prerequisite and propose the smallest valid next step.
 
@@ -253,11 +249,10 @@ If a prerequisite is missing, do not delegate. Report the missing prerequisite a
 
 When `status` is `awaiting-agent-cycle`, `active_cycle` is required and must include:
 
-- `agent` with `temper-analyst` or `temper-architect`.
-- `cycle_type` matching the agent.
-- `waiting_for` with a valid value for that cycle.
-- `last_report_type`.
-- `question_origin` matching the agent.
+- `agent` naming the specialist that owns the cycle.
+- `cycle_type`, `waiting_for`, and `last_report_type`, each valid for that agent's cycle **according
+  to that agent's communication skill**. Load it before judging a value.
+- `question_origin` matching `agent`.
 - `pending_interaction` unless `waiting_for` is `none`.
 - `cycle_count` as a positive integer.
 
@@ -268,23 +263,32 @@ When `status` is `awaiting-agent-cycle`, `active_cycle` is required and must inc
 - `prompt_text` or a `resume_hint` for manual review.
 - `expected_reply`.
 - `source_ref.report_type`.
-- `source_ref.sequence` and `source_ref.total` when presenting queued items.
+- `source_ref.sequence` and `source_ref.total` when presenting a batch of log items.
 
-For analyst cycles:
+For analyst cycles, `phase` is required. Which `cycle_type` and `waiting_for` each phase requires,
+and what each one must carry alongside them, is defined by `workflow/friday/analyst-communication`.
 
-- `phase` is required and must be `phase-1-prd`, `phase-2-features`, or `phase-3-specs`.
-- Phase 1 requires `cycle_type: "gap-resolution"`, `gap_queue`, `collected_gap_answers`, and `current_gap_index`.
-- Phase 2 requires `cycle_type: "feature-map-approval"` and `waiting_for: "feature-map-approval"` — no queue (it is a proposal-approval loop).
-- Phase 3 requires `cycle_type: "spec-ambiguity-resolution"`, `ambiguity_queue`, `collected_ambiguity_answers`, and `current_ambiguity_index`.
-- Queue index must be within the queue bounds unless the next action is batch send.
+Two consequences of that contract are load-bearing enough to restate here:
 
-For architect cycles:
+**Phases 1 and 3 keep no questions and no answers in state.** They persist the log path; the content
+lives in the log file, which is written the moment the user answers. If state and the log disagree,
+the log wins. Load `elicitation-log` for the format and `workflow/friday/analyst-communication` for
+the batch cycle.
 
-- `cycle_type` must be `architect-loop`.
-- `mode` must be `architectural-design` or `problem-solving` unless the current wait is mode clarification.
-- `waiting_for` must match the stage represented by `last_report_type`.
+`waiting_for: "change-application"` means the user approved a change that is **not yet applied**.
+Treat it as the highest-priority resume action: delegate the application before asking the user
+anything, before any other pending step, and before any implementation delegation. Every turn it
+survives is a turn the project can build against a specification the user already replaced. Load
+`workflow/friday/analyst-communication` for the exact contract.
 
-If active-cycle state is incomplete, ask only for the missing resume decision or propose safe parse fallback. Do not infer answers or fabricate queues.
+For architect cycles, `mode` is required unless the current wait is mode clarification, and
+`waiting_for` must match the stage represented by `last_report_type`. Both vocabularies are defined
+by `workflow/friday/architect-communication`.
+
+For discovery cycles, the scope-approval loop and its values are defined by
+`workflow/friday/discovery-communication`.
+
+If active-cycle state is incomplete, ask only for the missing resume decision or propose safe parse fallback. Do not infer answers. For Phases 1 and 3, read the elicitation log before asking anything — a round is resumable from the file alone.
 
 ## Blocked Handling And Recovery Warnings
 
@@ -326,48 +330,42 @@ These prohibitions apply to every delegated agent, including `temper-analyst` an
 - Never mention class names, DTO names, interface names, or method names.
 - Never say `Read`, `Load`, `Check`, or `See file`.
 - Never describe implementation layers or tell the specialist where code belongs.
-- Never summarize away user answers that must be passed back exactly.
+- Never summarize away a user answer. In Phases 1 and 3 it is transcribed verbatim into the elicitation log and never stored in state.
 
 ## Pre-Send Rule
 
 Before sending any prompt, load the workflow contract that matches the target agent and validate the prompt against that contract.
 
 - `workflow/friday/implementation-delegation` for task-driven execution agents, bugfix turns, and recovery turns.
-- `workflow/friday/analyst-communication` for analyst Phase 1 and Phase 2 loops.
+- `workflow/friday/analyst-communication` for every analyst loop, Phase 1 through Phase 5.
 - `workflow/friday/architect-communication` for architect loop turns.
 
 Implementation agents resolve their task from `Plan/INDEX.md`, read the task file at its `Location`, and then read the parent work item source file. Conversation-loop agents may receive raw user request and minimum plain-language context when their contract requires it.
 
 ## Agent-Specific Cycle Contracts
 
-`active_cycle` carries enough shared structure for analyst and architect loops. The authoritative interaction rules live in dedicated FRIDAY workflow skills:
+`active_cycle` carries enough shared structure for every specialist loop. The authoritative interaction rules — and the vocabulary of every cycle field — live in dedicated FRIDAY workflow skills:
 
-- `workflow/friday/analyst-communication` for Phase 1 gap-resolution, Phase 2 Feature-Map approval, Phase 3 ambiguity-resolution, batching, parse fallback, and resume rules.
+- `workflow/friday/analyst-communication` for Phase 1 gap-resolution, Phase 2 Feature-Map approval, Phase 3 ambiguity-resolution, Phase 4/5 specification change, batching, parse fallback, and resume rules.
 - `workflow/friday/architect-communication` for clarification, preference, confirmation, document-selection, parse fallback, and resume rules.
-
-## Session Mode Recommendation
-
-When FRIDAY reaches post-completion continuation handling, load `workflow/friday/session-mode-recommendation`.
-
-That skill is authoritative for:
-
-- Whether a session-mode recommendation should be offered.
-- The default recommendation bias.
-- Thresholds, hard exceptions, and context-load signals.
-- The required recommendation output format.
+- `workflow/friday/discovery-communication` for the brownfield scope-approval loop, parse fallback, and resume rules.
 
 ## Analyst-Specific State Notes
 
-`temper-analyst` is modeled as three explicit orchestrator phases:
+`temper-analyst` is modeled as five explicit orchestrator phases:
 
 - `phase: "phase-1-prd"` - requirements elicitation and PRD generation.
-- `phase: "phase-2-features"` - Feature (module) decomposition from an approved PRD (Feature Map proposal loop, not a gap/ambiguity queue).
+- `phase: "phase-2-features"` - Feature (module) decomposition from an approved PRD (Feature Map proposal loop; it has no elicitation log).
 - `phase: "phase-3-specs"` - user story generation from an approved Feature Map.
+- `phase: "phase-4-change-proposal"` - a delta against a specification that already exists (proposal-approval loop). Writes nothing but deltas, and stops at a gate.
+- `phase: "phase-5-change-application"` - applying an approved change to the specification and its tasks.
 
-When `active_cycle.agent` is `temper-analyst`, FRIDAY must persist both `phase` and `cycle_type` so resume logic can distinguish:
+Phases 1-3 run once, in order. Phases 4 and 5 are the evolution entry: reachable at any point after
+Phase 3 and repeatable, never reached by advancing the plan. They do not belong in `approved_plan`
+as a linear step unless the user's request was itself a change request.
 
-- Phase 1 loop: `cycle_type: "gap-resolution"`.
-- Phase 2 loop: `cycle_type: "feature-map-approval"`.
-- Phase 3 loop: `cycle_type: "spec-ambiguity-resolution"`.
+When `active_cycle.agent` is `temper-analyst`, FRIDAY must persist both `phase` and `cycle_type`:
+the agent name alone does not identify the loop, and two of the five phases share a `cycle_type`.
+Which value each phase takes is defined by `workflow/friday/analyst-communication`.
 
 FRIDAY must never infer analyst phase from the agent name alone.

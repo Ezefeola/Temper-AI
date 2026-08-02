@@ -20,9 +20,6 @@ public sealed class MenuCommand : Command<MenuSettings>
             new("update", "Actualiza CLI y assets instalados", ["--force", "--dry-run", "--source local"]),
             new("status", "Muestra el estado de la instalacion actual", []),
             new("neuralcore", "Gestiona NeuralCore MCP server (memoria persistente)", []),
-            new("budget", "Muestra el uso de tokens del proyecto", ["--reset"]),
-            new("snapshot", "Gestiona snapshots para rollback automatico", ["--create --phase init", "--latest", "--restore"]),
-            new("incremental", "Detecta que fases necesitan re-ejecutarse", ["--check", "--force"]),
             new("skill", "Crea, instala y descubre skills personalizados", ["--create --name my-skill", "--list"])
         ];
 
@@ -98,15 +95,6 @@ public sealed class MenuCommand : Command<MenuSettings>
 
             config.AddCommand<StatusCommand>("status")
                   .WithDescription("Muestra el estado de la instalacion actual");
-
-            config.AddCommand<BudgetCommand>("budget")
-                  .WithDescription("Muestra el uso de tokens del proyecto");
-
-            config.AddCommand<SnapshotCommand>("snapshot")
-                  .WithDescription("Gestiona snapshots para rollback automatico");
-
-            config.AddCommand<IncrementalCommand>("incremental")
-                  .WithDescription("Detecta que fases necesitan re-ejecutarse tras un cambio");
 
             config.AddCommand<SkillCommand>("skill")
                   .WithDescription("Crea, instala y descubre skills personalizados");

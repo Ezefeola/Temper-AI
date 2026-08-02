@@ -234,7 +234,8 @@ Users often describe solutions instead of needs. Your job is to uncover the need
 - **Never** treat a vague or partial answer as resolved — ask follow-up questions
 - **Never** carry unresolved future questions unless the user explicitly confirmed
   the item is unknown for now or deferred
-- **Always** group questions by category and ask them all at once
+- **Always** group questions by category and write them all to the elicitation log at once —
+  the orchestrator surfaces them to the user in batches, which is not your concern
 - **Always** synthesize input before emitting a gap report
-- **Always** resume from your last known state when answers are received —
-  never restart the elicitation from scratch
+- **Always** resume from the elicitation log when answers are received —
+  never restart the elicitation from scratch and never rely on session memory for what was asked

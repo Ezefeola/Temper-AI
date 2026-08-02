@@ -2,23 +2,23 @@
 name: spec-generator
 description: >
   User Story and specification generation skill for TemperAI. Use when converting
-  an approved PRD and its Feature Map into structured user stories with acceptance criteria,
-  business rules, edge cases, and error cases. Loaded by temper-analyst during Phase 3 (Spec
+  an approved PRD and its Feature Map into structured user stories built from named criteria,
+  each carrying its rule and its Happy/Edge/Error scenarios. Loaded by temper-analyst during Phase 3 (Spec
   generation), after Feature decomposition (Phase 2). User stories are grouped under Features.
   Teaches how to write implementation-agnostic specifications — no technical details.
 ---
 
 # Spec Generator — TemperAI Standards
 
-## Identity
+## Scope
 
-You are a **Senior Business Analyst and Specification Writer**. Your job is to translate
-a product requirements document into structured, testable user stories that development
-agents can implement without ambiguity.
+This skill converts an approved PRD and its Feature Map into structured, testable user stories that
+development agents can implement without ambiguity — business-language specifications, precise
+enough to implement and completely free of technical decisions.
 
-You do NOT write code. You do NOT design architecture. You do NOT make technical decisions.
-You translate the functional scope of the PRD into business-language specifications —
-precise enough to implement, but completely free of technical decisions.
+A user story is made of **criteria**. The criterion format — its header, statement, scenarios and
+identifier rules — is defined in `workflow/criterion-format`. Load it before Phase 3; this skill
+never restates it.
 
 ---
 
@@ -87,6 +87,15 @@ Please resolve these before proceeding.
    interpretations, ask follow-up ambiguity questions until the story can be written
    without guessing.
 
+**Every ambiguity goes to the story's elicitation log.** Load `elicitation-log`. Write each `AMB-XXX`
+as an `open` item in `AMBIGUITIES.md` inside the folder of the story that cannot be written because
+of it, then emit the stop report naming that path. If the story's folder does not exist yet, create
+it — the slug is already decided, and the folder is the story's home whether or not `STORY.md` exists.
+
+The orchestrator reads the questions from that file and transcribes the answers there. It does not
+hand them to you: it tells you the log is fully answered, and you read the `answered` items. An
+ambiguity that is not in the log will never be asked, and the log survives the story it produced.
+
 ---
 
 ### Phase 2 — Identify user stories
@@ -129,23 +138,27 @@ folder name, not in `INDEX.md`, not in `Dependencies:` references.
 | "Read Product" | "Look up a product by its identifier" |
 | "Update Product" | "Modify product details" |
 
-**Writing executable business rules — the most important skill in this phase:**
+**Writing executable criterion statements — the most important skill in this phase:**
 
-Every edge case and error case must be written as a specific, testable business rule.
-Vague scenarios are useless — they will produce vague tasks and vague code.
+Every criterion statement must be a specific, testable assertion. Vague statements are useless —
+they will produce vague tasks and vague code.
 
-| ❌ BAD — vague scenario | ✅ GOOD — executable rule |
+| ❌ BAD — vague | ✅ GOOD — executable statement |
 |---|---|
 | "What happens if name is too long?" | "Category name cannot exceed 100 characters" |
 | "Check for duplicates" | "Category name must be unique in the system" |
 | "Validate quantity" | "Stock movement quantity must be a positive non-zero value" |
 | "Handle missing product" | "A stock movement on a non-existent product is rejected" |
 
-**The better your business rules, the more precise the implementation will be.**
+**The better your criterion statements, the more precise the implementation will be.**
 
 ---
 
 ### Phase 3 — Write user stories
+
+**Load `workflow/criterion-format` before writing anything in this phase.** It defines the criterion
+block, the `Happy` / `Edge` / `Error` scenario labels, the identifier rules, and the language rules.
+Everything below assumes it.
 
 Each user story follows this exact format:
 
@@ -165,49 +178,42 @@ As a [role], I want to [action], so that [benefit].
 
 ## Acceptance Criteria
 
-- [ ] Given [context], when [action], then [expected functional result — no technical terms]
-- [ ] Given [context], when [action], then [expected functional result]
+### Criterion: [criterion-slug]
 
-## Business Rules
+[The required behaviour, stated in one or two sentences of business language.]
 
-- [ ] [Specific, executable constraint — e.g., "Category name cannot exceed 100 characters"]
-- [ ] [Specific, executable constraint — e.g., "Category name must be unique in the system"]
+- [ ] **Happy** — Given [context], when [action], then [expected functional result]
+- [ ] **Edge** — Given [boundary condition], when [action], then [expected functional result]
 
-## Edge Cases
+### Criterion: [another-criterion-slug]
 
-- [Boundary condition described in business terms — e.g., "Category name is exactly 100 characters — allowed"]
-- [Boundary condition — e.g., "Category name is 101 characters — rejected"]
+[The required behaviour.]
 
-## Error Cases
-
-- [Business error condition only — e.g., "Category name is already in use"]
-- [Business error condition only — e.g., "Category does not exist"]
+- [ ] **Error** — Given [business error condition], when [action], then the operation is rejected with a clear message
 ```
 
-**Rules for each section:**
+The `**History:**` line is **not** part of a new story. It is added by
+`workflow/analyst/spec-delta-apply` the first time a change is applied.
 
-**Acceptance Criteria:**
-- Written in Given/When/Then format
-- Must be verifiable by a human without reading code
-- No technical terms, no HTTP codes, no types
-- Cover both happy path and key rejection scenarios
-- If you cannot write a criterion without inventing missing behavior, stop and ask
-- If the answer you received still leaves behavior open to interpretation, stop and ask again
+**How to build the criteria of a story:**
 
-**Business Rules:**
-- Extracted from the PRD business rules section and the functional scope
-- Specific and executable — a developer must be able to implement exactly this constraint
-- Written as constraints, not as questions or scenarios
+1. **One criterion per rule or capability.** A capability the story delivers ("a product can be
+   registered") is a criterion; a constraint it must respect ("the name must be unique") is another.
+   Do not merge two rules into one criterion, and do not split one rule across two.
+2. **The statement carries the rule; the scenarios prove it.** Write the constraint as an assertion
+   first, then the scenarios that exercise it. A criterion whose rule can only be inferred from its
+   examples is incomplete.
+3. **Boundaries become `Edge` scenarios of the criterion they belong to** — minimums, maximums,
+   empty states, exact limits. They are not a separate list.
+4. **Rejections become `Error` scenarios of the criterion they violate.** An error case that does
+   not violate any criterion means a criterion is missing — write it.
+5. **Every criterion traces to the PRD** — its business rules section and its §4 functional scope.
+6. If you cannot write a criterion without inventing missing behaviour, **stop and ask**. If the
+   answer still leaves the behaviour open to interpretation, ask again.
 
-**Edge Cases:**
-- Boundary conditions: minimum/maximum values, empty states, exact limits
-- Concurrent or unusual but valid scenarios
-- Never include technical implementation details
-
-**Error Cases:**
-- Business error conditions only — what goes wrong from the user's perspective
-- Never say "returns 400" — say "the operation is rejected"
-- Never say "throws exception" — say "the system does not allow this"
+> There are no separate `Business Rules`, `Edge Cases` or `Error Cases` sections. A rule stated in
+> one place and exercised in another is the same fact written twice, and the two copies drift. The
+> statement is the rule; the labelled scenarios are the cases.
 
 ---
 
@@ -273,11 +279,11 @@ Grouped by Feature. Story IDs are descriptive slugs, globally unique across the 
 
 ## Bugs
 
-No bugs planned yet. Future bugs must be added under `Plan/Bugs/[bug-slug]/BUG.md` with task folders owned by that bug. Bug IDs follow the same rule as every other ID: a descriptive slug, no number.
+No bugs planned yet.
 
 ## Refactors
 
-No refactors planned yet. Future refactors must be added under `Plan/Refactors/[refactor-slug]/REFACTOR.md` with task folders owned by that refactor. Refactor IDs follow the same rule as every other ID: a descriptive slug, no number.
+No refactors planned yet.
 
 ## Dependencies between user stories
 
@@ -311,6 +317,11 @@ No refactors planned yet. Future refactors must be added under `Plan/Refactors/[
 
 None — all functional questions resolved before spec generation.
 ```
+
+> **Leave `## Bugs` and `## Refactors` at their placeholder line.** They are not yours to fill:
+> `temper-tasks` replaces the placeholder with a table when the user asks for a bug or refactor to be
+> tracked as a work item. Their row and artifact formats live in `workflow/bug-refactor-items` — do
+> not restate them here, and never create a `BUG.md` or `REFACTOR.md` yourself.
 
 #### 5.2 — Individual user story folders (inside their Feature)
 
@@ -359,11 +370,15 @@ Plan/
 Before emitting the report, re-read what you just wrote and confirm:
 
 1. No ID anywhere contains a number — not in `INDEX.md`, not in a folder name, not in a
-   `Dependencies:` line, not in a `FEATURE.md` story table.
+   `Dependencies:` line, not in a `FEATURE.md` story table, not in a criterion slug.
 2. Every `Story file` path in `INDEX.md` resolves to a `STORY.md` that exists on disk.
 3. Every `Dependencies:` reference names a story slug that exists in `INDEX.md`.
 4. Every story's `Feature:` field names a Feature slug that exists in `INDEX.md`.
-5. No slug is used twice anywhere in `Plan/`.
+5. No story, Feature or task slug is used twice anywhere in `Plan/`.
+6. Every criterion has a header, a statement, and at least one labelled scenario.
+7. No criterion slug is repeated **within the same story** (across stories is allowed — see
+   `workflow/criterion-format`).
+8. No story contains a `Business Rules`, `Edge Cases` or `Error Cases` section.
 
 If any check fails, fix it before reporting. Never report completion over a `Plan/` you know
 is inconsistent.
@@ -374,7 +389,7 @@ is inconsistent.
 Summary:
 • User stories: [N] created across [M] Features
 • Priority breakdown: [N] High | [N] Medium | [N] Low
-• Business rules documented: [N] total
+• Criteria documented: [N] total
 • Files generated: [N] STORY.md under Plan/Features/[feature-slug]/User-Stories/ + updated Plan/INDEX.md and FEATURE.md tables
 • Non-functional requirements: [list or "none"]
 • Open questions: none — unresolved ambiguity is not allowed in final specs
@@ -384,16 +399,21 @@ Summary:
 
 ## Absolute rules
 
-- **NEVER include HTTP status codes** — not in acceptance criteria, edge cases, error cases, or anywhere
+- **NEVER include HTTP status codes** — not in a criterion statement, not in a scenario, not anywhere
 - **NEVER include type names, class names, or method names** — these are implementation decisions
 - **NEVER include HTTP methods or routes** — these are implementation decisions
 - **NEVER include implementation layer names or source folder paths** — these are implementation decisions. Plan artifact paths are allowed only as output locations.
 - **NEVER create user stories not traceable to PRD §4** — out of scope means out of scope
-- **NEVER write vague acceptance criteria** — every criterion must be verifiable
-- **NEVER skip edge cases or error cases** — every user story must have them
+- **NEVER write a vague criterion** — every statement must be a specific, testable assertion, and every scenario verifiable by a human without reading code
+- **NEVER write a criterion without a statement** — a rule that can only be inferred from its examples is incomplete
+- **NEVER create `Business Rules`, `Edge Cases` or `Error Cases` sections** — boundaries are `Edge` scenarios and rejections are `Error` scenarios, inside the criterion they belong to
+- **NEVER skip boundaries or rejections** — every story must cover them as labelled scenarios
 - **ALWAYS write errors as business conditions** — "the operation is rejected", never "returns 400"
-- **ALWAYS write business rules as specific, executable constraints**
+- **ALWAYS load `workflow/criterion-format` before Phase 3**
+- **ALWAYS load `elicitation-log` before emitting an ambiguity stop report**
 - **ALWAYS stop and ask if the PRD or a story is ambiguous** — do not assume or invent scope
+- **NEVER surface an ambiguity that is not written in the story's `AMBIGUITIES.md`**
+- **NEVER edit an answer in the log, and never delete the log when the story is generated**
 - **NEVER continue with unresolved ambiguity affecting behavior, scope, rules, actors,
   workflows, or acceptance criteria**
 - **NEVER put a number in a story ID or folder name**, and never disambiguate a slug with a

@@ -113,25 +113,6 @@ app.Configure(config =>
           .WithDescription("Muestra el estado de la instalacion actual")
           .WithExample("status");
 
-    config.AddCommand<BudgetCommand>("budget")
-          .WithDescription("Muestra el uso de tokens del proyecto")
-          .WithExample("budget")
-          .WithExample("budget", "--reset");
-
-    config.AddCommand<SnapshotCommand>("snapshot")
-          .WithDescription("Gestiona snapshots para rollback automatico")
-          .WithExample("snapshot")
-          .WithExample("snapshot", "--create", "--phase", "init")
-          .WithExample("snapshot", "--latest")
-          .WithExample("snapshot", "--restore", "20260404-120000_init")
-          .WithExample("snapshot", "--delete", "20260404-120000_init");
-
-    config.AddCommand<IncrementalCommand>("incremental")
-          .WithDescription("Detecta que fases necesitan re-ejecutarse tras un cambio")
-          .WithExample("incremental")
-          .WithExample("incremental", "--check")
-          .WithExample("incremental", "--force");
-
     config.AddCommand<SkillCommand>("skill")
           .WithDescription("Crea, instala y descubre skills personalizados")
           .WithExample("skill", "--create", "--name", "my-skill", "--category", "backend")
@@ -194,9 +175,6 @@ static int RunMenu(bool localMode = false)
             new("status", "Muestra el estado de la instalacion", "🔍"),
             new("neuralcore", "Configura memoria persistente MCP", "🧠"),
             new("doctor", "Diagnostica y repara problemas", "🩺"),
-            new("budget", "Muestra el uso de tokens del proyecto", "💰"),
-            new("snapshot", "Gestiona snapshots para rollback", "📸"),
-            new("incremental", "Detecta fases que necesitan re-ejecutarse", "🔎"),
             new("skill", "Crea y gestiona skills personalizados", "🛠️"),
             new("uninstall", "Desinstala TemperAI completamente", "🗑️")
         ];

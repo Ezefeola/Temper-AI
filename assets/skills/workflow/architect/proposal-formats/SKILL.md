@@ -431,8 +431,8 @@ Optional documents generated (authoritative reference docs in Docs/Application/)
   [or "None requested"]
 Version: [YYYYMMDD-HHMM]
 
-Note: After the build is complete, you can request Docs/Application/System/api-contracts.md to be generated
-from the built backend code — this is the contract the frontend agent will use.
+Note: Once the backend exposing endpoints is built, the orchestrator will ask whether to generate
+Docs/API.md from the built backend code — the endpoint reference the frontend agent builds against.
 The docs agent will link to these reference docs when generating ARCHITECTURE.md and SYSTEM.md.
 ```
 

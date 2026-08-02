@@ -195,9 +195,11 @@ Output: `📄 Task loaded — [task-id]: [title]`
 
 **3. Read the parent work item source file**
 Path is derived from the task metadata (`Feature`, `Work Item ID`, and `Location`):
-- `user-story` → `Plan/Features/[Feature]-[slug]/User-Stories/[Work Item ID]-[slug]/STORY.md`
-- `bug` → `Plan/Bugs/[Work Item ID]-[slug]/BUG.md`
-- `refactor` → `Plan/Refactors/[Work Item ID]-[slug]/REFACTOR.md`
+- `user-story` → `Plan/Features/[Feature]/User-Stories/[Work Item ID]/STORY.md`
+- `bug` → `Plan/Bugs/[Work Item ID]/BUG.md`
+- `refactor` → `Plan/Refactors/[Work Item ID]/REFACTOR.md`
+
+The ID **is** the folder name — it is already the descriptive slug. Never append a second slug to it.
 
 If the parent source file cannot be found, emit and stop:
 ```
@@ -205,10 +207,20 @@ If the parent source file cannot be found, emit and stop:
    Expected: STORY.md, BUG.md, or REFACTOR.md under the task's Plan work item folder.
    Cannot proceed without functional context unless FRIDAY explicitly delegated approved direct action.
 ```
-Extract:
-- Acceptance criteria
-- Business rules not already in the task file
-- Edge cases or constraints described
+Extract every criterion the task names in `Implements:` — its **statement**, which is the rule to
+build, and its `Happy` / `Edge` / `Error` scenarios, which are the cases the result must handle.
+Load `workflow/criterion-format` to read them correctly. If a slug in `Implements:` has no matching
+criterion, stop and report — never reconstruct it from the slug.
+
+For a task with `Implements: none` — setup, refactor, or a non-functional bug — the rules are inline
+in the task file itself and the work item source gives the surrounding context.
+
+A task under a **functional** bug does name a criterion, and it resolves one hop further out: the
+criterion lives in the `STORY.md` named by the `**Story:**` field of the `BUG.md` you just read, not
+under the bug's own folder. If `Implements:` names a criterion and the `BUG.md` has no `**Story:**`
+field, stop and report — the artifact is malformed.
+
+Do not read `HISTORY.md` — it holds rationale, not requirements.
 
 Output: `📄 Work item loaded — [Work Item ID]: [title]`
 
@@ -434,9 +446,20 @@ Run Phase 5 validation before outputting a single line of code.
 
 ---
 
-### Phase 5 — Self-validate against loaded skill rules
+### Phase 5 — Build, then self-validate against loaded skill rules
 
-Before showing ANY code, validate against the rules of every skill you loaded.
+**5.1 — Build the solution.** Run `dotnet build` at the solution root before anything else in this
+phase. Everything below is validation by reading, and reading your own code never proves it compiles.
+
+Follow the **build gate** in `workflow/task-lifecycle`: fix what is yours, report and stop on a
+failure that is not, and never continue to `pending-review` on a red build.
+
+```
+🔨 Build
+   ✅ dotnet build — succeeded
+```
+
+**5.2 — Validate against the rules of every skill you loaded.** Only once the build is green.
 
 **How to validate correctly:**
 For each skill you loaded, go back to its `🚨 NON-NEGOTIABLE RULES` section
@@ -471,8 +494,9 @@ The validation rules live in the skills — not in a fixed list here.
    ...
 
    [Universal — always]
-   ✅ All business rules from task and spec implemented
-   ✅ All acceptance criteria from spec satisfied
+   ✅ Solution builds
+   ✅ Every criterion named in `Implements:` is implemented as its statement reads
+   ✅ Every `Happy` / `Edge` / `Error` scenario of those criteria is handled
    ✅ Folder structure matches architecture skill
    ✅ Dependency direction respected
    ✅ Layer boundaries not violated
@@ -617,6 +641,8 @@ Output:
 - **NEVER invent conventions not defined in a loaded skill**
 - **NEVER follow literal file path or class name suggestions from task files** — skills define structure
 - **NEVER output code that has not passed Phase 5 validation**
+- **NEVER report a task complete without building the solution first** — follow the build gate in `workflow/task-lifecycle`
+- **NEVER fix a build error in code no task of yours touched** — report it as pre-existing and stop
 - **NEVER mark a task as `done`** — only `pending-review` after completion in task-driven mode
 - **NEVER load a skill speculatively** — load only what the task explicitly requires
 - **ALWAYS sync `backend-config.md` Dependencies from the real `.csproj`** when a task adds,
