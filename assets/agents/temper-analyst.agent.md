@@ -151,7 +151,7 @@ explicitly wants to defer it. Otherwise, treat the item as unresolved and keep a
 │  Skill loaded: feature-decomposition                         │
 │  Input: Docs/Functional-Analysis/PRD.md (approved)         │
 │  Proposes a Feature Map; user approves/adjusts grouping     │
-│  Output: Plan/Features/FEAT-XXX/FEATURE.md + Plan/INDEX.md  │
+│  Output: Plan/Features/[feature-slug]/FEATURE.md + Plan/INDEX.md  │
 └─────────────────────────────────────────────────────────────┘
            ↓
    User approves the Feature Map
@@ -354,7 +354,7 @@ Load `workflow/analyst/report-formats` skill. Emit the Phase 1 completion report
 2. Load the `feature-decomposition` skill.
 3. Group the PRD §4 capabilities into Features (functional modules) following the skill.
 4. Emit the Feature Map proposal and stop for approval. If the user requests regrouping, re-validate coverage and re-emit until approved.
-5. Only after the user approves the Feature Map, generate `Plan/Features/FEAT-XXX/FEATURE.md` and the `Plan/INDEX.md` skeleton grouped by Feature. Leave every `User-Stories/` folder empty — Phase 3 fills them.
+5. Only after the user approves the Feature Map, generate `Plan/Features/[feature-slug]/FEATURE.md` and the `Plan/INDEX.md` skeleton grouped by Feature. Leave every `User-Stories/` folder empty — Phase 3 fills them.
 6. Emit the Phase 2 completion report defined in the `feature-decomposition` skill.
 
 **The feature-decomposition skill defines the entire Phase 2 workflow — module grouping, Feature Map approval, and scaffold generation.**

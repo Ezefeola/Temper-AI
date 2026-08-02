@@ -1,7 +1,7 @@
 # TemperAI vs OpenSpec — Análisis comparativo y backlog de mejoras
 
-> **Estado:** documento de trabajo. **MEJ-01 está decidido** (ver §6); el resto sigue abierto y sin implementar.
-> **Fecha del análisis:** 2026-07-31
+> **Estado:** documento de trabajo. **DEU-01 y MEJ-01 están implementados** (ver §0); el resto sigue abierto y sin implementar.
+> **Fecha del análisis:** 2026-07-31 · **Última actualización:** 2026-07-31 (Olas 0 y 1 ejecutadas)
 > **Alcance analizado:** `Assets/agents/` (12 agentes), `Assets/skills/` (58 skills), `Assets/commands/` (3), `docs/`, `README.md`.
 > **Referencia externa:** OpenSpec de Fission-AI (documentación pública, ver §9).
 > **Cómo usar este documento:** §1–§4 es diagnóstico (leer una vez). §5–§7 es el backlog accionable: cada ítem tiene paths alternativos con trade-offs para decidir *después*, no ahora.
@@ -12,17 +12,26 @@
 
 > Leer esto primero al volver al tema en una sesión nueva.
 
-### Decidido y listo para implementar
+### Ya implementado
 
-| Ítem | Decisión | Dónde |
+| Ítem | Qué se hizo | Estado |
 |---|---|---|
-| **DEU-01** | **Eliminar JARVIS por completo.** Todo cambio de contrato va sólo al flujo FRIDAY | §7 |
-| **MEJ-01** | **Identificadores descriptivos** (slug canónico, sin números, unicidad global) + **autoverificación en contrato** (productor se autoverifica, consumidor lee a la defensiva). Reemplaza al validador CLI, que fue descartado | §6 |
+| **DEU-01** | JARVIS eliminado: agente, 5 skills `workflow/jarvis/*`, `.temper/jarvis-state.json`, referencias en `README.md`, `task-lifecycle/SKILL.md` y la prohibición vestigial en `temper-friday.agent.md` | ✅ Hecho |
+| **MEJ-01** | Identificadores descriptivos (slug canónico, sin números, unicidad global) + autoverificación del productor + lectura defensiva del consumidor + operación de renombrado a pedido | ✅ Hecho |
 
-### Orden de ejecución acordado
+**Superficie real de MEJ-01: 18 archivos, no 11.** El commit `dac1b34` (refactor feature-centric)
+es posterior al análisis original e introdujo una cuarta familia de IDs (`FEAT-001`) más dos skills
+nuevas. Ver §6.1.6 para la lista actualizada.
 
-1. **Borrar JARVIS** (DEU-01) — 6 archivos de assets + limpiar `README.md`. Primero, para no editar contratos que desaparecen.
-2. **Implementar MEJ-01** — 11 archivos de contrato del flujo FRIDAY. Detalle completo en §6.1–6.7.
+**Decisión adicional tomada al implementar:** el ID de Feature también es un slug descriptivo sin
+número. La capa Feature no existía cuando se escribió la decisión 3 de §6.1.3; se le aplica el mismo
+criterio.
+
+**Replanteo sobre migración:** el análisis original hablaba de "proyectos legacy" con "tolerancia de
+sólo lectura". Se descartó: no hay formato legacy, son nombres de archivo. Un proyecto con `T007`
+simplemente tiene ítems con nombres poco descriptivos. Lo que sí quedó en contrato es que
+`temper-tasks` **sugiere** nombres más claros cuando detecta uno vago, y el usuario decide — "dejalo
+así" es una respuesta completa que el agente acepta sin reinsistir.
 
 ### Criterio que rige de acá en adelante
 
@@ -246,8 +255,9 @@ Hoy depende de que el LLM se acuerde:
 
 ### MEJ-01 — Identificadores descriptivos y autoverificación en contrato
 
-> **ESTADO: DECIDIDO — 2026-07-31.** Discutido y acordado punto por punto. Listo para implementar.
+> **ESTADO: IMPLEMENTADO — 2026-07-31.** Discutido, acordado punto por punto y ejecutado.
 > Reemplaza al planteo original de este ítem (comando `temper-ai validate`), que fue **descartado**.
+> Ver §0 para los dos ajustes que surgieron al implementar (Feature con slug; sin concepto de "legacy").
 
 #### 01.1 — Enfoque descartado y por qué
 
@@ -285,7 +295,7 @@ La observación clave: **el nombre descriptivo ya existe** en la convención (`U
 | **4** | **Unicidad global del slug** | La colisión pasa a ser semántica: dos `create-entity` significan que el nombre es vago → se resuelve con `create-product-entity` / `create-order-entity`. La restricción **fuerza precisión descriptiva** |
 | **5** | Verificación por **contrato de agente**: productor se autoverifica + consumidor lee a la defensiva | Cero acción humana. Precedente: `temper-backend` ya "self-validates against every loaded skill's own rules" |
 | **6** | Mismo criterio para `Bugs/` y `Refactors/` | Se van `BUG-001`, `REF-001` |
-| **7** | Proyectos existentes: **sin migración forzada**, tolerancia de sólo lectura | Como el número ya no significa nada, `T007` es simplemente un string feo en la columna ID. La tolerancia sale gratis. Se renombra **a pedido del usuario**, cuando quiera |
+| **7** | Proyectos existentes: **sin migración**. No hay formato "legacy" — son nombres de archivo. `T007` es simplemente un ítem con nombre poco descriptivo | El agente **sugiere** nombres más claros cuando detecta uno vago; el usuario decide. "Dejalo así" es una respuesta completa que el agente acepta sin reinsistir |
 | **8** | El renombrado a pedido lo ejecuta **`temper-tasks`**, en cualquier momento | Es el único agente cuyo contrato abarca todo el árbol `Plan/` (lee PRD + `INDEX.md` + cada `STORY.md` + cada tarea): tiene la foto completa que hace falta para elegir buenos nombres |
 | **9** | El renombrado emite un **mapa de renombrado** (`id-viejo → id-nuevo`); FRIDAY lo aplica a `friday-state.json` | El especialista nunca toca estado de orquestación; el orquestador no adivina qué cambió |
 
@@ -294,20 +304,26 @@ La observación clave: **el nombre descriptivo ya existe** en la convención (`U
 ```text
 Plan/
   INDEX.md                          ← columna ID = slug
-  User-Stories/
-    checkout-payment/
-      STORY.md
-      Backend/
-        process-payment.md
-        create-payment-entity.md
-      Testing/
-        verify-payment-rejection.md
+  Setup/Backend/
+    foundation.md
+  Features/
+    order-checkout/                 ← el Feature también es slug, sin número
+      FEATURE.md
+      User-Stories/
+        checkout-payment/
+          STORY.md
+          Backend/
+            process-payment.md
+            create-payment-entity.md
+          Testing/
+            verify-payment-rejection.md
 ```
 
 | Dónde | Antes | Ahora |
 |---|---|---|
 | `INDEX.md` columna ID | `T007` | `process-payment` |
-| `dependencies:` | `[T001, T003]` | `[setup-project-structure, create-payment-entity]` |
+| `dependencies:` | `[T001, T003]` | `[foundation, create-payment-entity]` |
+| Carpeta de Feature | `FEAT-001-checkout/` | `order-checkout/` |
 | `friday-state.json` | `current_task: "T007"` | `current_task: "process-payment"` |
 | Delegación de FRIDAY | "implementá T007" | "implementá process-payment" |
 
@@ -331,20 +347,40 @@ Plan/
 **Orquestador** (`temper-friday`):
 7. Al recibir un mapa de renombrado, aplicarlo a `current_task`, `current_work_item_id`, `current_task_location`, `completed_tasks[]` y `pending_tasks[]`.
 
-#### 01.6 — Superficie de cambio
+#### 01.6 — Superficie de cambio (actualizada al implementar)
 
-**11 archivos**, todos del camino FRIDAY. (La búsqueda original arrojó 15; los 4 de JARVIS salen del alcance porque **DEU-01 decidió eliminar JARVIS** — ver §7.)
-- `Assets/agents/temper-tasks.agent.md` — reglas de nombrado, chequeo de unicidad, autoverificación, operación de renombrado + mapa
-- `Assets/agents/temper-backend.agent.md` · `temper-tester.agent.md` · `temper-devops.agent.md` — regla de lectura defensiva
-- `Assets/agents/temper-plan.agent.md` — `BUILD.md` referencia IDs de tarea
-- `Assets/agents/temper-review.agent.md` — lee `Plan/`
-- `Assets/skills/spec-generator/SKILL.md` — slug de story, plantilla de `INDEX.md`
-- `Assets/skills/setup-tasks/SKILL.md` — nombrado de la tarea SETUP
-- `Assets/skills/workflow/analyst/report-formats/SKILL.md` — ejemplos `US-001` en plantillas
-- `Assets/skills/workflow/friday/state-schema/SKILL.md` — campos de ID + manejo del mapa de renombrado
-- `Assets/skills/workflow/friday/implementation-delegation/SKILL.md` — delegación por slug + regla defensiva
+**18 archivos.** El análisis original estimó 11 sobre el repo en `eb5ba4a`; el refactor
+feature-centric (`dac1b34`) agregó la capa `FEAT`, dos skills nuevas y los comandos.
 
-`temper-frontend.agent.md` no aparece: no referencia IDs de tarea.
+**Donde se definen las convenciones:**
+- `assets/skills/feature-decomposition/SKILL.md` — **skill nueva**: slug de Feature, scaffold, `INDEX.md`, autoverificación
+- `assets/skills/spec-generator/SKILL.md` — slug de story, plantilla de `INDEX.md`, autoverificación
+- `assets/agents/temper-tasks.agent.md` — slug de tarea, unicidad, autoverificación, sugerencia de nombres + renombrado a pedido + mapa
+- `assets/skills/setup-tasks/SKILL.md` — la tarea SETUP pasa a `foundation.md`
+
+**Contrato del consumidor (lectura defensiva):**
+- `assets/skills/workflow/task-lifecycle/SKILL.md` — **skill nueva**: es el single source of truth del lifecycle y la cargan los 4 agentes de implementación, así que la regla defensiva vive acá una sola vez en lugar de duplicarse
+
+**Orquestación:**
+- `assets/skills/workflow/friday/state-schema/SKILL.md` — formato de identificador + aplicación del mapa de renombrado
+- `assets/skills/workflow/friday/implementation-delegation/SKILL.md` — delegación por slug + qué hacer cuando el agente se planta
+
+**Consumidores y superficie de lectura:**
+- `assets/agents/temper-backend.agent.md` · `temper-frontend.agent.md` · `temper-tester.agent.md` · `temper-devops.agent.md`
+- `assets/agents/temper-analyst.agent.md` — genera `Plan/Features/` y el esqueleto de `INDEX.md`
+- `assets/agents/temper-plan.agent.md` — `BUILD.md` router + per-Feature
+- `assets/agents/temper-review.agent.md` — matriz de trazabilidad
+- `assets/skills/workflow/analyst/report-formats/SKILL.md`
+- `assets/skills/token-budget/SKILL.md`
+- `assets/commands/temper-next.md` · `temper-status.md`
+
+`temper-frontend.agent.md` **sí** entró, al contrario de lo que decía el análisis original: hoy
+delega por ID de tarea. `temper-discovery.agent.md` y `temper-docs.agent.md` quedaron fuera: no
+referencian IDs con formato.
+
+**Consecuencia semántica a tener presente:** el ID ya no codifica orden de ejecución. Antes `T001`
+corría antes que `T002`; ahora el orden vive **sólo** en `Dependencies:`. Eso quedó explícito en
+`temper-tasks.agent.md` y en la sección "Execution order" de `INDEX.md`.
 
 #### 01.7 — Criterio de aceptación
 
@@ -558,8 +594,13 @@ Hallazgos que salieron del análisis pero **no** derivan de OpenSpec. Se listan 
 
 ### DEU-01 — Duplicación FRIDAY / JARVIS
 
-> **ESTADO: DECIDIDO — 2026-07-31. JARVIS se elimina por completo.**
-> Todo cambio de contrato va únicamente al flujo FRIDAY. No hay deprecación gradual ni congelamiento: se borra.
+> **ESTADO: IMPLEMENTADO — 2026-07-31. JARVIS eliminado por completo.**
+> Todo cambio de contrato va únicamente al flujo FRIDAY. Se borró; no hubo deprecación gradual.
+> Además de lo listado abajo se limpiaron dos referencias que el análisis no había detectado:
+> `assets/skills/workflow/task-lifecycle/SKILL.md` ("FRIDAY / JARVIS" en la tabla de estados) y la
+> prohibición vestigial *"Never modify another orchestrator's state file"* en `temper-friday.agent.md`.
+> Los assets van embebidos por `EmbeddedResource` en `TemperAI.Core.csproj`, así que los binarios
+> viejos siguen conteniendo el string hasta el próximo rebuild — no es una referencia pendiente.
 
 **Alcance de la eliminación** (verificado por búsqueda en todo el repo):
 
@@ -618,8 +659,8 @@ Varios agentes (`tasks`, `plan`, `review`, `tester`, `devops`) contienen la inst
 
 | Ola | Ítems | Objetivo | Precondición |
 |---|---|---|---|
-| **0 — Higiene** | **DEU-01 (eliminar JARVIS)** *(decidido)*, DEU-02, DEU-05 | Dejar la base consistente antes de construir encima. Borrar JARVIS primero evita editar contratos que van a desaparecer | — |
-| **1 — Identidad** | **MEJ-01** *(decidido)* | Identificadores legibles y a prueba de colisión + autoverificación en contrato | DEU-01 ejecutado |
+| **0 — Higiene** | ✅ **DEU-01 (eliminar JARVIS)**, ⬜ DEU-02, ⬜ DEU-05 | Dejar la base consistente antes de construir encima. Borrar JARVIS primero evita editar contratos que van a desaparecer | — |
+| **1 — Identidad** | ✅ **MEJ-01** | Identificadores legibles y a prueba de colisión + autoverificación en contrato | DEU-01 ejecutado |
 | **2 — Verificación** | MEJ-06, MEJ-07 | Cerrar GAP-C y bajar la fricción de entrada | Ola 1 |
 | **3 — Brownfield** | MEJ-02 → MEJ-03 → MEJ-04 | Cerrar GAP-A. **Estrictamente en ese orden** | Ola 1 |
 | **4 — Higiene diferida** | MEJ-05, MEJ-09 | Replantear a la luz del criterio de MEJ-01 (nada que dependa de acción humana) | Ola 3 |

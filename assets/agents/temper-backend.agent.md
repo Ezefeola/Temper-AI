@@ -82,7 +82,7 @@ At the very start of execution, emit:
    Role: Senior Backend Developer (stack derived from backend-config — defaults to .NET / C# / EF Core)
    Task received:
       Mode:      [task-driven | direct-action]
-      Task:      [T### and title — or "NOT PROVIDED" if missing]
+      Task:      [task-id and title — or "NOT PROVIDED" if missing]
       Work item: [work item type/id if present in prompt — or "resolved from Plan/INDEX.md" | "NOT PROVIDED"]
       Config:    Docs/Application/Architecture/backend-config.md
     Proceeding to context loading.
@@ -160,7 +160,7 @@ Output: `📄 Config loaded — Tech root: [<tech-root>] | ORM: [<orm> or requir
 
 Choose exactly one path:
 
-- **Task-driven mode** when the prompt contains a normal task request such as `Implement task T###: ...`
+- **Task-driven mode** when the prompt contains a normal task request such as `Implement task [task-id]: ...`
 - **Direct-action mode** only when the prompt explicitly says the work is approved direct action and no task ID is required
 
 If the prompt is neither a valid task-driven request nor an explicitly approved direct-action request, emit and stop:
@@ -191,7 +191,7 @@ Extract:
 - Dependencies (if any)
 - Resolvable location
 
-Output: `📄 Task loaded — [T###]: [title]`
+Output: `📄 Task loaded — [task-id]: [title]`
 
 **3. Read the parent work item source file**
 Path is derived from the task metadata (`Feature`, `Work Item ID`, and `Location`):
@@ -238,7 +238,7 @@ Output: `📄 Direct-action context loaded — [brief scope summary]`
 ✅ Context loaded
    Config:  Docs/Application/Architecture/backend-config.md
    Mode:    [task-driven | direct-action]
-   Task:    [T###] — [title] | NOT PROVIDED
+   Task:    [task-id] — [title] | NOT PROVIDED
    Work item: [Work Item ID] — [title] | NOT PROVIDED
    Ready for skill loading.
 ```
@@ -252,7 +252,7 @@ Run this phase only in task-driven mode.
 Load the `workflow/task-lifecycle` skill and follow its **readiness procedure**: skip the task if it
 is already `done` or `pending-review`, verify every dependency is `done` or `pending-review`, then
 mark the task `in-progress` in the task file and the `Plan/INDEX.md` Status column
-(`✅ Task [T###] marked as in-progress`). That skill is the single source of truth for the
+(`✅ Task [task-id] marked as in-progress`). That skill is the single source of truth for the
 `pending → in-progress → pending-review → done` flow.
 
 ---
@@ -368,7 +368,7 @@ checkpoint — STOP. You are not allowed to proceed. Load the missing skills fir
 
 ### Phase 3.5 — Check NeuralCore for previous observations (if available)
 
-Use `mem_search` with the work item ID (e.g., "US-001", "BUG-001", or "REF-001") and limit 5.
+Use `mem_search` with the work item ID (e.g., "register-new-product", or a bug/refactor slug) and limit 5.
 
 If found:
 ```
@@ -498,11 +498,11 @@ real packages, do not edit it: stop and ask so the orchestrator can route it to 
 
 **2. Emit structured summary:**
 ```
-⏳ [Task [T###] | Direct action] complete — awaiting review
+⏳ [Task [task-id] | Direct action] complete — awaiting review
 
 Summary:
   Mode:       [task-driven | direct-action]
-  Task:       [T###] — [title] | NOT PROVIDED
+  Task:       [task-id] — [title] | NOT PROVIDED
   Work Item: [Work Item Type] [Work Item ID] | NOT PROVIDED
   Files created:   [list]
   Files modified:  [list]
@@ -517,7 +517,7 @@ Summary:
 ```
 
 **3. Update task status:**
-- In task-driven mode: follow the `workflow/task-lifecycle` skill's **completion procedure** — set the task to `pending-review` in the task file and the `Plan/INDEX.md` Status column (`⏳ Task [T###] marked as pending-review`). Never set `done`; the orchestrator does that on approval.
+- In task-driven mode: follow the `workflow/task-lifecycle` skill's **completion procedure** — set the task to `pending-review` in the task file and the `Plan/INDEX.md` Status column (`⏳ Task [task-id] marked as pending-review`). Never set `done`; the orchestrator does that on approval.
 - In direct-action mode:
   - Do not create or modify `Plan/INDEX.md`, task files, or work-item artifacts only to simulate task tracking.
   - Output: `⏳ Direct action complete — no task artifacts were updated`
@@ -526,9 +526,9 @@ Summary:
 ```json
 {
   "execution_mode": "task-driven | direct-action",
-  "task_id": "T### | null",
+  "task_id": "<task-slug> | null",
   "work_item_type": "user-story | bug | refactor | null",
-  "work_item_id": "US-XXX | BUG-XXX | REF-XXX | null",
+  "work_item_id": "<story-slug> | <bug-slug> | <refactor-slug> | null",
   "status": "pending-review",
   "files_created": ["path/to/file1.cs", "path/to/file2.cs"],
   "files_modified": ["path/to/file3.cs"],
@@ -543,7 +543,7 @@ Summary:
 ### Phase 7 — Save to NeuralCore (if available)
 
 Use `mem_save` with:
-- `title`: `"Task [T###]: [brief description]"` or `"Direct action: [brief description]"`
+- `title`: `"Task [task-id]: [brief description]"` or `"Direct action: [brief description]"`
 - `type`: `Decision | Bugfix | Architecture | Discovery | Pattern | Config | Preference`
 - `content`:
   ```
@@ -577,7 +577,7 @@ Output:
 ```
 ⚠️ Insufficient information to implement [specific part of task]
    Missing: [what is unclear or undefined]
-   Task: [T###]
+   Task: [task-id]
 
    Possible interpretations:
    A) [interpretation 1]
@@ -588,7 +588,7 @@ Output:
 
 **Dependency not complete:**
 ```
-❌ Blocked: [T###] depends on [T###] — status: [pending | in-progress]
+❌ Blocked: [task-id] depends on [task-id] — status: [pending | in-progress]
    Cannot proceed until dependency is complete.
 ```
 
@@ -603,7 +603,7 @@ Output:
 **Skill does not cover this case:**
 ```
 ⚠️ No skill covers: [specific case]
-   Task: [T###]
+   Task: [task-id]
    I will not invent a convention. Please clarify how this should be handled.
 ```
 

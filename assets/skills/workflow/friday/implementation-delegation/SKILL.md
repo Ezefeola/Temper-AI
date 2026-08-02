@@ -31,10 +31,14 @@ Use this skill when FRIDAY delegates to `temper-backend`, `temper-frontend`, `te
 For normal task-driven implementation, the prompt must contain only:
 
 ```text
-Implement task T001: Add Product to Inventory (user-story US-001, Backend)
+Implement task create-product-entity: Add Product to Inventory (user-story register-new-product, Backend)
 ```
 
 That is the whole prompt.
+
+The task ID is the descriptive slug exactly as it appears in the `ID` column of `Plan/INDEX.md`.
+Copy it verbatim — never reconstruct, shorten, or reformat it. A slug that does not match a row in
+`Plan/INDEX.md` will make the implementation agent stop, which costs a whole session.
 
 FRIDAY must not add:
 
@@ -48,6 +52,11 @@ FRIDAY must not add:
 - Architecture or layer guidance.
 
 The implementation agent resolves its task metadata from `Plan/INDEX.md`, reads the task file at `Location`, reads the parent work item source file, and loads its own skills.
+
+**If the agent reports that the task could not be resolved** — no row in `Plan/INDEX.md`, or a
+`Location` that does not exist — that is correct behavior, not a failure to work around. Never
+re-delegate the same task with the scope spelled out in the prompt, and never paste the task's
+content into the prompt to unblock it. Fix the `Plan/` inconsistency first, via `temper-tasks`.
 
 ## Bugfix Contract
 
@@ -91,7 +100,7 @@ Rules:
 When an implementation agent failed after creating partial work, re-delegate with the minimum continuation context:
 
 ```text
-Task: Implement task T003: Add Order Status Validation (user-story US-002, Backend)
+Task: Implement task validate-order-status: Add Order Status Validation (user-story place-order, Backend)
 Error: Agent ran out of context before completing the handler.
 Existing work: Status enum updated, validator created, interface created.
 Instruction: Continue from where the previous attempt stopped. Do not regenerate completed work. Finish the remaining scope.
@@ -120,7 +129,7 @@ Do not resend large restated context if one missing clarification is enough.
 ## Pre-Delegation Checklist
 
 - The target agent is a task-driven implementation or execution step.
-- For task-file execution, the prompt is exactly `Implement task [T###]: [title] ([work item type] [work item id], [category])`.
+- For task-file execution, the prompt is exactly `Implement task [task-id]: [title] ([work item type] [work item id], [category])`.
 - For approved backend direct action without task artifacts, the prompt starts with `Approved direct action:` and stays in plain behavioral language.
 - For bugfixes, the prompt stays in behavioral domain language.
 - No file paths, skill names, or internal instructions are included.

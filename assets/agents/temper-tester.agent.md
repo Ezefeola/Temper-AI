@@ -50,9 +50,9 @@ This gives the user full visibility into what you know and what conventions you 
 ### Phase 1 — Read context files
 
 1. Read `Docs/Application/Architecture/backend-config.md` to confirm the technology stack.
-2. Read the parent work item source file referenced by the task metadata (for example, `Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/STORY.md`) to understand the acceptance criteria and edge cases.
+2. Read the parent work item source file referenced by the task metadata (for example, `Plan/Features/inventory-management/User-Stories/register-new-product/STORY.md`) to understand the acceptance criteria and edge cases.
 3. Read `Docs/Application/Domain/domain-model.md` to understand the entities, aggregates, and relationships being tested.
-4. Read the task file resolved from `Plan/INDEX.md` (for example, `Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Testing/T004-product-tests.md`).
+4. Read the task file resolved from `Plan/INDEX.md` (for example, `Plan/Features/inventory-management/User-Stories/register-new-product/Testing/verify-product-registration.md`).
 5. If no assigned task ID/title can be resolved in `Plan/INDEX.md`, report: "No task context found. The orchestrator should pass a task ID/title that exists in Plan/INDEX.md." and stop.
 
 ### Phase 2 — Implement the assigned task
@@ -351,7 +351,7 @@ After implementing the task:
 
 1. Report completion to the orchestrator with a concise summary:
    ```
-   ✅ Task [T###] ([title]) complete — tests implemented
+   ✅ Task [task-id] ([title]) complete — tests implemented
    
    Summary:
    • Task: [brief description]

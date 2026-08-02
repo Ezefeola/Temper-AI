@@ -37,18 +37,18 @@ description: >
   "total_steps": 4,
   "current_agent": "temper-backend",
   "current_execution_mode": "task-driven | direct-action | direct-bugfix | recovery | null",
-  "current_task": "T001",
+  "current_task": "create-product-entity",
   "current_work_item_type": "user-story | bug | refactor | setup | future-type | null",
-  "current_work_item_id": "US-001 | BUG-001 | REF-001 | SETUP | null",
+  "current_work_item_id": "register-new-product | <bug-slug> | <refactor-slug> | SETUP | null",
   "current_task_category": "Backend | Frontend | Testing | DevOps | null",
-  "current_task_location": "Plan/.../T001-[slug].md | null",
+  "current_task_location": "Plan/.../<task-slug>.md | null",
   "task_title": "one line description",
   "total_tasks": 6,
   "completed_tasks": [
-    { "task_id": "T002", "work_item_type": "user-story", "work_item_id": "US-001", "category": "Backend", "agent": "temper-backend", "title": "description", "status": "complete", "location": "Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Backend/T002-[slug].md" }
+    { "task_id": "create-product-entity", "work_item_type": "user-story", "work_item_id": "register-new-product", "category": "Backend", "agent": "temper-backend", "title": "description", "status": "complete", "location": "Plan/Features/inventory-management/User-Stories/register-new-product/Backend/create-product-entity.md" }
   ],
   "pending_tasks": [
-    { "task_id": "T001", "work_item_type": "user-story", "work_item_id": "US-001", "category": "Backend", "agent": "temper-backend", "title": "description", "status": "pending", "dependencies": ["T000"], "location": "Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Backend/T001-[slug].md" }
+    { "task_id": "implement-create-product", "work_item_type": "user-story", "work_item_id": "register-new-product", "category": "Backend", "agent": "temper-backend", "title": "description", "status": "pending", "dependencies": ["create-product-entity"], "location": "Plan/Features/inventory-management/User-Stories/register-new-product/Backend/implement-create-product.md" }
   ],
   "active_cycle": {
     "agent": "temper-analyst | temper-architect",
@@ -205,6 +205,37 @@ When `approved_plan` exists:
 - For `current_execution_mode: "direct-action"`, FRIDAY must still preserve an approved plan or explicit approval state before delegation.
 
 FRIDAY does not need to read full artifact contents for this check; it validates that required references and workflow statuses exist and are coherent.
+
+## Identifier Format
+
+Every work item identifier — feature, user story, task, bug, refactor — is a **descriptive
+kebab-case slug** (`create-product-entity`, `register-new-product`, `order-checkout`). Slugs are
+globally unique across the whole `Plan/` tree, so an ID identifies exactly one item with no type
+prefix needed.
+
+Store identifiers exactly as they appear in `Plan/INDEX.md`. FRIDAY never invents, normalizes,
+shortens or renumbers an identifier — it copies what the specialist wrote.
+
+## Applying A Rename Map
+
+`temper-tasks` is the only agent that renames work items, and it never writes orchestration state.
+When it renames, it reports a **rename map** of `old-id → new-id` pairs and hands it to FRIDAY.
+
+On receiving a rename map, rewrite every occurrence of each old ID in `.temper/friday-state.json`:
+
+- `current_task`
+- `current_work_item_id`
+- `current_task_location` (the path contains the slug)
+- every entry of `completed_tasks[]` — `task_id`, `work_item_id`, `location`
+- every entry of `pending_tasks[]` — `task_id`, `work_item_id`, `location`, and any `dependencies[]`
+  entry naming a renamed ID
+- any `approved_plan` step that references a renamed ID
+
+Apply the whole map in one write. A partially applied map leaves state pointing at identifiers that
+no longer exist on disk, which will stall the next delegation. If an old ID in the map appears
+nowhere in state, that is fine — skip it and continue.
+
+Never apply a rename that the specialist did not report, and never rename anything yourself.
 
 ## Prerequisite Checks
 

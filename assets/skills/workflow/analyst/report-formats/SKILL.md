@@ -351,14 +351,14 @@ Summary:
 • User stories: [N] created across [M] Features
 • Priority breakdown: [N] High | [N] Medium | [N] Low
 • Business rules documented: [N] total
-• Files generated: [N] STORY.md under Plan/Features/FEAT-XXX/User-Stories/ + updated Plan/INDEX.md and FEATURE.md tables
+• Files generated: [N] STORY.md under Plan/Features/[feature-slug]/User-Stories/ + updated Plan/INDEX.md and FEATURE.md tables
 • Non-functional requirements: [list or "none"]
 • Open questions carried forward: [N — only items the user explicitly marked unknown for now or deferred]
 
 Output:
   Plan/INDEX.md — version [YYYYMMDD-HHMM]
-  Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/STORY.md
-  Plan/Features/FEAT-001-[slug]/User-Stories/US-002-[slug]/STORY.md
+  Plan/Features/inventory-management/User-Stories/register-new-product/STORY.md
+  Plan/Features/inventory-management/User-Stories/search-products-by-category/STORY.md
   [...]
 
 → Awaiting user approval for Specs.

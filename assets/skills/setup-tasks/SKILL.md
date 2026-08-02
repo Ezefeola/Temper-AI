@@ -42,7 +42,7 @@ At the very start of your execution, emit:
 🏗️ Setup Tasks Generator activated
    Phase: Generate single SETUP task for new project
    Input: Docs/Application/Architecture/backend-config.md
-   Output: Plan/Setup/Backend/T001-foundation.md
+   Output: Plan/Setup/Backend/foundation.md
 ```
 
 ---
@@ -72,12 +72,12 @@ Do NOT extract anything else. Do NOT invent additional infrastructure requiremen
 
 ### Phase 2 — Generate the single SETUP task
 
-Create one file: `Plan/Setup/Backend/T001-foundation.md`
+Create one file: `Plan/Setup/Backend/foundation.md`
 
-#### T001-foundation.md — Template
+#### foundation.md — Template
 
 ```markdown
-# T001: Foundation — Project Structure and Base Infrastructure
+# foundation: Foundation — Project Structure and Base Infrastructure
 
 **Work Item Type:** setup
 **Work Item ID:** SETUP
@@ -86,7 +86,7 @@ Create one file: `Plan/Setup/Backend/T001-foundation.md`
 **Architecture:** [from backend-config.md]
 **Status:** pending
 **Dependencies:** none
-**Location:** Plan/Setup/Backend/T001-foundation.md
+**Location:** Plan/Setup/Backend/foundation.md
 
 ---
 
@@ -146,12 +146,12 @@ This task must complete before any product work item tasks can begin.
 
 | ID | Feature | Work Item Type | Work Item ID | Category | Title | Agent | Dependencies | Status | Location |
 |---|---|---|---|---|---|---|---|---|---|
-| T001 | — | setup | SETUP | Backend | Foundation — Project Structure and Base Infrastructure | backend | none | pending | Plan/Setup/Backend/T001-foundation.md |
+| foundation | — | setup | SETUP | Backend | Foundation — Project Structure and Base Infrastructure | backend | none | pending | Plan/Setup/Backend/foundation.md |
 
 ## Execution Order
 
 ```
-T001 (SETUP) → then product work item tasks can begin
+foundation (SETUP) → then product work item tasks can begin
 ```
 
 The backend agent will read backend-config.md and load the appropriate
@@ -163,7 +163,7 @@ architecture skill to determine exactly what infrastructure to create.
 
 Once this task is approved:
 1. Run `/temper-plan` to generate the build execution plan
-2. Execute T001 (backend agent reads architecture and builds foundation)
+2. Execute the foundation task (backend agent reads architecture and builds foundation)
 3. After SETUP completes, execute product work item tasks
 ```
 

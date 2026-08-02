@@ -11,8 +11,6 @@ This repository contains more than just prompts. It defines:
 - **Skills** that encode the standards each agent must follow
 - **CLI tooling** for installation, updates, diagnostics, and optional NeuralCore memory
 
-> Supported documentation scope: **FRIDAY-centered workflow only**. Legacy JARVIS assets are not part of the supported documentation model.
-
 ---
 
 ## Start here
@@ -145,10 +143,9 @@ temper-ai install -a all      # install into every supported target
 
 For Claude Code, assets are converted on install: the OpenCode `mode`/`permission`
 frontmatter is rewritten to Claude's `tools` field and `*.agent.md` files are renamed to
-`*.md`. Every TemperAI agent — including the `mode: primary` orchestrators
-(`temper-friday`, `temper-jarvis`) — is installed as a Claude **agent**. Orchestrators
-carry the `Task` tool so they can delegate to specialists. Skills are portable and copied
-unchanged.
+`*.md`. Every TemperAI agent — including the `mode: primary` orchestrator
+`temper-friday` — is installed as a Claude **agent**. The orchestrator carries the `Task`
+tool so it can delegate to specialists. Skills are portable and copied unchanged.
 
 #### Running FRIDAY as the orchestrator on Claude Code
 

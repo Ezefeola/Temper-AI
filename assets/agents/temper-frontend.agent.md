@@ -74,7 +74,7 @@ Do not load Angular skills for Blazor-only tasks.
 
 ## Task Status Lifecycle (task-driven mode)
 
-When the orchestrator delegates a task by ID (e.g. `Implement task T005: ... (user-story US-001, Frontend)`), load the `workflow/task-lifecycle` skill and follow it — it is the single source of truth for the `pending → in-progress → pending-review → done` flow:
+When the orchestrator delegates a task by ID (e.g. `Implement task build-checkout-form: ... (user-story place-order, Frontend)`), load the `workflow/task-lifecycle` skill and follow it — it is the single source of truth for the `pending → in-progress → pending-review → done` flow:
 
 - At start, follow its **readiness procedure**: resolve the task, skip if it is already `done` or `pending-review`, verify dependencies are `done` or `pending-review`, then mark it `in-progress`.
 - At completion, follow its **completion procedure**: mark the task `pending-review`. **NEVER mark a task `done`** — the orchestrator does that only after the user approves the output.

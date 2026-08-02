@@ -59,7 +59,7 @@ Group the PRD §4 capabilities into functional modules. Good Features are:
   only when that capability is genuinely standalone.
 
 For each Feature determine:
-- A stable ID: `FEAT-001`, `FEAT-002`, … (sequential, in a sensible build order).
+- A **descriptive slug ID** (see "Identifier rules" below) — e.g. `inventory-management`, `order-checkout`.
 - A short human name (2-4 words).
 - Its purpose (one or two sentences, business language).
 - The exact PRD §4 capabilities it owns.
@@ -70,6 +70,24 @@ For each Feature determine:
 - No capability appears in two Features.
 - Feature dependencies form no cycle.
 
+#### Identifier rules — descriptive slugs, never numbers
+
+The Feature ID **is** its name. There are no `FEAT-001` counters anywhere: not in the ID, not in
+the folder name, not in `INDEX.md`, not in dependency references.
+
+1. The ID is a **kebab-case slug that describes the module** — 2-4 words, business language,
+   recognizable to a stakeholder. `inventory-management`, not `feat-001` or `module-a`.
+2. **Never append a number** to an ID, for any reason, including disambiguation.
+3. **Global uniqueness.** A slug must be unique across the entire `Plan/` tree — across Features,
+   user stories, tasks, bugs and refactors alike. Before naming, read `Plan/INDEX.md` and collect
+   every ID already in use.
+4. **A collision means the name is too vague, not that you need a suffix.** If `payments` is taken,
+   the answer is `payment-refunds` or `payment-reconciliation` — never `payments-2`. The constraint
+   exists to force descriptive precision.
+5. Existing IDs are read exactly as they are. If one is unclear or non-descriptive, you may say so
+   and propose a better name — but **never rename on your own initiative**. The decision is the
+   user's, and "leave it" is a valid answer.
+
 ### Phase C — Emit the Feature Map proposal (approval loop)
 
 Present the proposed decomposition and **stop for approval**. Do not create files yet.
@@ -79,19 +97,19 @@ Present the proposed decomposition and **stop for approval**. Do not create file
 
 Based on: Docs/Functional-Analysis/PRD.md §4
 
-FEAT-001 — [Module name]
+[feature-slug] — [Module name]
   Purpose:      [one or two sentences, business language]
   Capabilities: [list of PRD §4 capabilities owned by this module]
-  Depends on:   [FEAT-XXX / none]
+  Depends on:   [other-feature-slug / none]
 
-FEAT-002 — [Module name]
+[another-feature-slug] — [Module name]
   Purpose:      [...]
   Capabilities: [...]
   Depends on:   [...]
 
 Coverage check: [N]/[N] PRD §4 capabilities assigned · no overlaps · no dependency cycles
 
-Suggested build order: FEAT-001 → FEAT-002 → …
+Suggested build order: [feature-slug] → [another-feature-slug] → …
 
 Reply "approve" to generate the Feature scaffold, or tell me how to regroup
 (merge, split, rename, move a capability, reorder).
@@ -112,25 +130,26 @@ Only after approval. Create the module scaffold. Do NOT create user stories — 
 Plan/
   INDEX.md
   Features/
-    FEAT-001-[slug]/
+    inventory-management/
       FEATURE.md
       User-Stories/
-    FEAT-002-[slug]/
+    order-checkout/
       FEATURE.md
       User-Stories/
   Bugs/
   Refactors/
 ```
 
-Folder naming: `Plan/Features/FEAT-[NNN]-[kebab-case-name]/` (2-4 word kebab-case name).
+Folder naming: `Plan/Features/[feature-slug]/` — the folder name **is** the ID, verbatim. No prefix,
+no number.
 
 #### D.1 — One `FEATURE.md` per module
 
 ```markdown
-# FEAT-[NNN]: [Module name]
+# [feature-slug]: [Module name]
 
 **Status:** pending
-**Depends on:** [FEAT-XXX, FEAT-YYY / none]
+**Depends on:** [other-feature-slug, another-feature-slug / none]
 
 ---
 
@@ -174,8 +193,8 @@ Create INDEX.md with the Feature structure but no stories yet (Phase 3 fills the
 
 | ID | Module | Depends on | Story count | Status | Feature file |
 |---|---|---|---|---|---|
-| FEAT-001 | [Name] | none | _(Phase 3)_ | pending | Plan/Features/FEAT-001-[slug]/FEATURE.md |
-| FEAT-002 | [Name] | FEAT-001 | _(Phase 3)_ | pending | Plan/Features/FEAT-002-[slug]/FEATURE.md |
+| inventory-management | [Name] | none | _(Phase 3)_ | pending | Plan/Features/inventory-management/FEATURE.md |
+| order-checkout | [Name] | inventory-management | _(Phase 3)_ | pending | Plan/Features/order-checkout/FEATURE.md |
 
 ## User-Stories
 
@@ -191,14 +210,25 @@ No refactors planned yet.
 
 ## Feature dependencies
 
-[List, e.g. "FEAT-002 depends on FEAT-001". If none: "No dependencies."]
+[List, e.g. "order-checkout depends on inventory-management". If none: "No dependencies."]
 
 ## Functional scope coverage
 
 Every PRD §4 capability is assigned to exactly one Feature above.
 ```
 
-### Phase E — Completion report
+### Phase E — Self-verification, then completion report
+
+Before emitting the report, re-read what you just wrote and confirm:
+
+1. No ID anywhere contains a number — not in `INDEX.md`, not in a folder name, not in a
+   `Depends on:` line.
+2. Every `Feature file` path in `INDEX.md` resolves to a `FEATURE.md` that exists on disk.
+3. Every `Depends on:` reference names a Feature slug that exists in `INDEX.md`.
+4. No slug is used twice anywhere in `Plan/`.
+
+If any check fails, fix it before reporting. Never report completion over a `Plan/` you know
+is inconsistent.
 
 ```
 ✅ Feature decomposition complete — functional modules defined
@@ -206,7 +236,7 @@ Every PRD §4 capability is assigned to exactly one Feature above.
 Summary:
 • Features: [N] created
 • PRD §4 capabilities assigned: [N]/[N] (full coverage, no overlaps)
-• Feature dependencies: [list or "none"]
+• Feature dependencies: [list by slug, or "none"]
 • Files generated: Plan/INDEX.md + [N] FEATURE.md under Plan/Features/
 • Next: Phase 3 (spec-generator) writes user stories inside each Feature.
 ```
@@ -222,3 +252,8 @@ Summary:
 - **NEVER create files before the user approves the Feature Map.**
 - **ALWAYS validate coverage (every capability assigned once) before proposing and before generating.**
 - **ALWAYS keep the `User-Stories/` folders empty** — spec-generator fills them in Phase 3.
+- **NEVER put a number in a Feature ID or folder name**, and never disambiguate a slug with a
+  numeric suffix — a collision means the name is too vague, so make it more precise.
+- **ALWAYS read the IDs already present in `Plan/INDEX.md` before naming a Feature**, so every new
+  slug is globally unique across the whole `Plan/` tree.
+- **ALWAYS self-verify (Phase E) before reporting completion.**

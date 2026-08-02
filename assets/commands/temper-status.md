@@ -49,8 +49,8 @@ Si `.temper/orchestrator-state.md` NO existe, listar:
 |---|---|
 | Ninguno | Fase 0 — Sin iniciar |
 | Solo `Docs/Functional-Analysis/PRD.md` | Fase 1 — Analisis funcional completado |
-| PRD + `Plan/Features/FEAT-XXX/FEATURE.md` sin stories | Fase 2 — Features completado |
-| PRD + `Plan/Features/FEAT-XXX/User-Stories/US-XXX/STORY.md` | Fase 3 — Especificacion completada |
+| PRD + `Plan/Features/[feature-slug]/FEATURE.md` sin stories | Fase 2 — Features completado |
+| PRD + `Plan/Features/[feature-slug]/User-Stories/[story-slug]/STORY.md` | Fase 3 — Especificacion completada |
 | PRD + Plan + `Docs/Application/Architecture/backend-config.md` | Fase 4 — Arquitectura tecnica completada |
 | PRD + Plan + config files + `Docs/Application/Domain/domain-model.md` | Fase 4 — Diseno completado |
 | PRD + config files + `Plan/INDEX.md` with task rows | Fase 5 — Tareas definidas |

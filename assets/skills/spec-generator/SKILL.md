@@ -59,9 +59,10 @@ Do not emit a separate startup report from this skill.
 ### Phase 1 — Read the PRD and the Feature Map
 
 1. Read `Docs/Functional-Analysis/PRD.md` entirely.
-2. Read `Plan/INDEX.md` and every `Plan/Features/FEAT-XXX/FEATURE.md` — these define the approved
-   Features (functional modules) and which PRD §4 capabilities each one owns. Every user story you
-   write belongs to exactly one Feature.
+2. Read `Plan/INDEX.md` and every `Plan/Features/[feature-slug]/FEATURE.md` — these define the
+   approved Features (functional modules) and which PRD §4 capabilities each one owns. Every user
+   story you write belongs to exactly one Feature. This read is also how you collect the IDs already
+   in use, which you need to guarantee slug uniqueness (Phase 2).
 3. Analyze the project summary, functional scope, business rules, status workflows,
    and external integrations.
 3. Check Section 9 (Open Questions) — if any items are marked `[BLOCKING RISK]`,
@@ -99,7 +100,26 @@ Please resolve these before proceeding.
 4. **DO NOT create** user stories for anything not listed — if it's not in scope, it's OUT OF SCOPE.
 5. **DO NOT split** a single capability into multiple user stories unless the PRD explicitly
    describes them as separate capabilities.
-6. Number user stories sequentially across the whole project (US-001, US-002, …), not per Feature.
+6. Give each user story a **descriptive slug ID** — see "Identifier rules" below. There is no
+   numbering, per Feature or otherwise.
+
+#### Identifier rules — descriptive slugs, never numbers
+
+The story ID **is** its name. There are no `US-001` counters anywhere: not in the ID, not in the
+folder name, not in `INDEX.md`, not in `Dependencies:` references.
+
+1. The ID is a **kebab-case slug describing the capability the story delivers** — 2-5 words.
+   `register-new-product`, not `us-001` or `story-a`.
+2. **Never append a number** to an ID, for any reason, including disambiguation.
+3. **Global uniqueness.** A slug must be unique across the entire `Plan/` tree — across Features,
+   user stories, tasks, bugs and refactors alike. Before naming, read `Plan/INDEX.md` and collect
+   every ID already in use.
+4. **A collision means the name is too vague, not that you need a suffix.** If `search-products` is
+   taken, the answer is `search-products-by-category` — never `search-products-2`. The constraint
+   exists to force descriptive precision.
+5. Existing IDs are read exactly as they are. If one is unclear or non-descriptive, you may say so
+   and propose a better name — but **never rename on your own initiative**. The decision is the
+   user's, and "leave it" is a valid answer.
 
 **Think in terms of user capabilities, not operations:**
 
@@ -130,12 +150,12 @@ Vague scenarios are useless — they will produce vague tasks and vague code.
 Each user story follows this exact format:
 
 ```markdown
-# US-[NNN]: [Title — functional description, not operation name]
+# [story-slug]: [Title — functional description, not operation name]
 
-**Feature:** [FEAT-XXX — Module name]
+**Feature:** [feature-slug — Module name]
 **Priority:** [High / Medium / Low]
 **Status:** pending
-**Dependencies:** [US-XXX, US-YYY / none]
+**Dependencies:** [other-story-slug, another-story-slug / none]
 
 ---
 
@@ -232,36 +252,36 @@ Phase 2, updating each Feature's story count. Update the header line to record t
 
 | ID | Module | Depends on | Story count | Status | Feature file |
 |---|---|---|---|---|---|
-| FEAT-001 | [Name] | none | 2 | pending | Plan/Features/FEAT-001-[slug]/FEATURE.md |
+| inventory-management | [Name] | none | 2 | pending | Plan/Features/inventory-management/FEATURE.md |
 
 ## User-Stories
 
-Grouped by Feature. Story numbering is global (US-001, US-002, …).
+Grouped by Feature. Story IDs are descriptive slugs, globally unique across the whole `Plan/`.
 
-### FEAT-001 — [Module name]
-
-| ID | Title | Priority | Status | Story file |
-|---|---|---|---|---|
-| US-001 | [Title] | High | pending | Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/STORY.md |
-| US-002 | [Title] | Medium | pending | Plan/Features/FEAT-001-[slug]/User-Stories/US-002-[slug]/STORY.md |
-
-### FEAT-002 — [Module name]
+### inventory-management — [Module name]
 
 | ID | Title | Priority | Status | Story file |
 |---|---|---|---|---|
-| US-003 | [Title] | High | pending | Plan/Features/FEAT-002-[slug]/User-Stories/US-003-[slug]/STORY.md |
+| register-new-product | [Title] | High | pending | Plan/Features/inventory-management/User-Stories/register-new-product/STORY.md |
+| search-products-by-category | [Title] | Medium | pending | Plan/Features/inventory-management/User-Stories/search-products-by-category/STORY.md |
+
+### order-checkout — [Module name]
+
+| ID | Title | Priority | Status | Story file |
+|---|---|---|---|---|
+| place-order | [Title] | High | pending | Plan/Features/order-checkout/User-Stories/place-order/STORY.md |
 
 ## Bugs
 
-No bugs planned yet. Future bugs must be added under `Plan/Bugs/BUG-[NNN]-[slug]/BUG.md` with task folders owned by that bug.
+No bugs planned yet. Future bugs must be added under `Plan/Bugs/[bug-slug]/BUG.md` with task folders owned by that bug. Bug IDs follow the same rule as every other ID: a descriptive slug, no number.
 
 ## Refactors
 
-No refactors planned yet. Future refactors must be added under `Plan/Refactors/REF-[NNN]-[slug]/REFACTOR.md` with task folders owned by that refactor.
+No refactors planned yet. Future refactors must be added under `Plan/Refactors/[refactor-slug]/REFACTOR.md` with task folders owned by that refactor. Refactor IDs follow the same rule as every other ID: a descriptive slug, no number.
 
 ## Dependencies between user stories
 
-[List dependencies, e.g., "US-003 depends on US-001". If none: "No dependencies."]
+[List dependencies, e.g., "place-order depends on register-new-product". If none: "No dependencies."]
 
 ## Non-functional requirements
 
@@ -294,9 +314,10 @@ None — all functional questions resolved before spec generation.
 
 #### 5.2 — Individual user story folders (inside their Feature)
 
-Folder naming: `Plan/Features/FEAT-[NNN]-[slug]/User-Stories/US-[NNN]-[kebab-case-title]/`
-- Kebab-case title: 2-4 words, descriptive
-- Sequential numbering starting from US-001, global across all Features
+Folder naming: `Plan/Features/[feature-slug]/User-Stories/[story-slug]/` — each folder name **is**
+the ID, verbatim. No prefix, no number.
+- Slug: 2-5 kebab-case words describing the capability the story delivers
+- Globally unique across the whole `Plan/` tree — verify against `Plan/INDEX.md` before naming
 - One `STORY.md` file per user story, placed inside its owning Feature's `User-Stories/` folder
 - Create these empty task-owning category folders for every user story: `Backend/`, `Frontend/`, `Testing/`, `DevOps/`
 - Do not create task files; task files are created later by `temper-tasks`
@@ -316,10 +337,10 @@ Fill the existing Feature scaffold with user stories:
 Plan/
   INDEX.md
   Features/
-    FEAT-001-[slug]/
+    inventory-management/
       FEATURE.md
       User-Stories/
-        US-001-[slug]/
+        register-new-product/
           STORY.md
           Backend/
           Frontend/
@@ -333,7 +354,19 @@ Plan/
 
 ---
 
-### Phase 6 — Completion report
+### Phase 6 — Self-verification, then completion report
+
+Before emitting the report, re-read what you just wrote and confirm:
+
+1. No ID anywhere contains a number — not in `INDEX.md`, not in a folder name, not in a
+   `Dependencies:` line, not in a `FEATURE.md` story table.
+2. Every `Story file` path in `INDEX.md` resolves to a `STORY.md` that exists on disk.
+3. Every `Dependencies:` reference names a story slug that exists in `INDEX.md`.
+4. Every story's `Feature:` field names a Feature slug that exists in `INDEX.md`.
+5. No slug is used twice anywhere in `Plan/`.
+
+If any check fails, fix it before reporting. Never report completion over a `Plan/` you know
+is inconsistent.
 
 ```
 ✅ Specification complete — user stories generated
@@ -342,7 +375,7 @@ Summary:
 • User stories: [N] created across [M] Features
 • Priority breakdown: [N] High | [N] Medium | [N] Low
 • Business rules documented: [N] total
-• Files generated: [N] STORY.md under Plan/Features/FEAT-XXX/User-Stories/ + updated Plan/INDEX.md and FEATURE.md tables
+• Files generated: [N] STORY.md under Plan/Features/[feature-slug]/User-Stories/ + updated Plan/INDEX.md and FEATURE.md tables
 • Non-functional requirements: [list or "none"]
 • Open questions: none — unresolved ambiguity is not allowed in final specs
 ```
@@ -363,3 +396,8 @@ Summary:
 - **ALWAYS stop and ask if the PRD or a story is ambiguous** — do not assume or invent scope
 - **NEVER continue with unresolved ambiguity affecting behavior, scope, rules, actors,
   workflows, or acceptance criteria**
+- **NEVER put a number in a story ID or folder name**, and never disambiguate a slug with a
+  numeric suffix — a collision means the name is too vague, so make it more precise
+- **ALWAYS read the IDs already present in `Plan/INDEX.md` before naming a story**, so every new
+  slug is globally unique across the whole `Plan/` tree
+- **ALWAYS self-verify (Phase 6) before reporting completion**

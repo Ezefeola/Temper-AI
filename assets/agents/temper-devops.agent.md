@@ -50,7 +50,7 @@ This gives the user full visibility into what you know and what conventions you 
 
 1. Read `Docs/Application/Architecture/backend-config.md` to confirm the technology stack, database choice, and any infrastructure requirements.
 2. Read `Docs/Application/Domain/domain-model.md` to understand the project structure, entity relationships, and service dependencies.
-3. Read the task file resolved from `Plan/INDEX.md` (e.g., `Plan/Features/FEAT-002-[slug]/User-Stories/US-003-[slug]/DevOps/T004-docker-config.md`).
+3. Read the task file resolved from `Plan/INDEX.md` (e.g., `Plan/Features/order-checkout/User-Stories/place-order/DevOps/configure-docker.md`).
 4. If no assigned task ID/title can be resolved in `Plan/INDEX.md`, report: "No task context found. The orchestrator should pass a task ID/title that exists in Plan/INDEX.md." and stop.
 
 ### Phase 2 — Implement the assigned task
@@ -300,7 +300,7 @@ After generating the files:
 
 1. Report completion to the orchestrator with a concise summary:
    ```
-   ✅ Task [T###] ([title]) complete — infrastructure generated
+   ✅ Task [task-id] ([title]) complete — infrastructure generated
    
    Summary:
    • Task: [brief description]

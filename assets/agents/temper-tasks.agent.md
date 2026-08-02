@@ -76,8 +76,8 @@ Reply NO if this is an EXISTING project — I'll skip SETUP and generate only fe
 ### Phase 1 — Read context files
 
 1. Read `Docs/Functional-Analysis/PRD.md` entirely.
-2. Read `Plan/INDEX.md` to get the Features and their user stories (the index groups stories by Feature).
-3. Read each user story file at `Plan/Features/FEAT-[NNN]-[slug]/User-Stories/US-[NNN]-[slug]/STORY.md` to understand its Feature, acceptance criteria, edge cases, and error cases.
+2. Read `Plan/INDEX.md` to get the Features and their user stories (the index groups stories by Feature). **This read is also how you collect every ID already in use** — you need that list to guarantee slug uniqueness when naming tasks (Phase 5).
+3. Read each user story file at `Plan/Features/[feature-slug]/User-Stories/[story-slug]/STORY.md` to understand its Feature, acceptance criteria, edge cases, and error cases.
 4. Treat `Plan/Bugs/` and `Plan/Refactors/` as first-class future work item categories. Do not create bug or refactor artifacts unless the current approved workflow explicitly targets them.
 5. Cross-reference all documents to ensure full traceability: every task must trace to a work item, and every user story task must trace to the PRD.
 6. If anything is unclear, contradictory, or missing, ask the user before proceeding.
@@ -106,12 +106,12 @@ Each task must follow these rules:
 When a user story involves multiple capabilities, **each capability MUST be a separate task**. Do NOT group multiple capabilities into a single task.
 
 **Correct:**
-- T001: Register new products (Create capability only)
-- T002: Search products by name or category (Search capability only)
-- T003: View product details (Read capability only)
+- `register-new-product`: Register new products (Create capability only)
+- `search-products-by-name`: Search products by name or category (Search capability only)
+- `view-product-details`: View product details (Read capability only)
 
 **Incorrect:**
-- T001: Product management (Create, Read, Update, Delete all together)
+- `product-management`: Product management (Create, Read, Update, Delete all together)
 
 **Rule:** One capability = One task. Each task implements exactly one user capability.
 
@@ -166,26 +166,26 @@ Plan/
 ├── INDEX.md
 ├── BUILD.md                     ← router, created later by temper-plan
 ├── Features/
-│   └── FEAT-001-[slug]/
+│   └── inventory-management/
 │       ├── FEATURE.md
 │       ├── BUILD.md             ← per-feature plan, created later by temper-plan
 │       └── User-Stories/
-│           └── US-001-[slug]/
+│           └── register-new-product/
 │               ├── STORY.md
 │               ├── Backend/
-│               │   └── T002-[feature].md
+│               │   └── create-product-entity.md
 │               ├── Frontend/
 │               ├── Testing/
 │               └── DevOps/
 ├── Bugs/
-│   └── BUG-001-[slug]/
+│   └── stock-count-drifts-after-refund/
 │       ├── BUG.md
 │       ├── Backend/
 │       ├── Frontend/
 │       ├── Testing/
 │       └── DevOps/
 └── Refactors/
-    └── REF-001-[slug]/
+    └── extract-pricing-rules/
         ├── REFACTOR.md
         ├── Backend/
         ├── Frontend/
@@ -213,10 +213,10 @@ Update the index file with this exact task summary format while preserving the w
 
 | ID | Feature | Work Item Type | Work Item ID | Category | Title | Agent | Dependencies | Status | Location |
 |---|---|---|---|---|---|---|---|---|---|
-| T001 | — | setup | SETUP | Backend | Foundation — Project Structure and Base Infrastructure | backend | none | pending | Plan/Setup/Backend/T001-foundation.md |
-| T002 | FEAT-001 | user-story | US-001 | Backend | [Task title] | backend | T001 | pending | Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Backend/T002-[slug].md |
-| T003 | FEAT-001 | user-story | US-001 | Testing | [Task title] | tester | T001, T002 | pending | Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Testing/T003-[slug].md |
-| T004 | FEAT-002 | user-story | US-002 | Frontend | [Task title] | frontend | T001, T002 | pending | Plan/Features/FEAT-002-[slug]/User-Stories/US-002-[slug]/Frontend/T004-[slug].md |
+| foundation | — | setup | SETUP | Backend | Foundation — Project Structure and Base Infrastructure | backend | none | pending | Plan/Setup/Backend/foundation.md |
+| create-product-entity | inventory-management | user-story | register-new-product | Backend | [Task title] | backend | foundation | pending | Plan/Features/inventory-management/User-Stories/register-new-product/Backend/create-product-entity.md |
+| verify-product-registration | inventory-management | user-story | register-new-product | Testing | [Task title] | tester | foundation, create-product-entity | pending | Plan/Features/inventory-management/User-Stories/register-new-product/Testing/verify-product-registration.md |
+| build-checkout-form | order-checkout | user-story | place-order | Frontend | [Task title] | frontend | foundation, create-product-entity | pending | Plan/Features/order-checkout/User-Stories/place-order/Frontend/build-checkout-form.md |
 
 ## Summary
 
@@ -230,7 +230,7 @@ Update the index file with this exact task summary format while preserving the w
 
 ## Execution order
 
-Task IDs are globally unique and numbered in execution order across all work item types. After approval, run `/temper-plan` to generate `Plan/BUILD.md`. The orchestrator will then execute tasks by group, spawning specialized sub-agents. Tasks with no dependencies can be executed in parallel.
+Task IDs are descriptive slugs, globally unique across all work item types. Execution order is expressed by the `Dependencies` column, not by the ID — read dependencies to know what runs first. After approval, run `/temper-plan` to generate `Plan/BUILD.md`. The orchestrator will then execute tasks by group, spawning specialized sub-agents. Tasks with no dependencies can be executed in parallel.
 
 ## Next phase
 
@@ -239,21 +239,21 @@ Once this file is approved, run `/temper-plan` to generate the build execution p
 
 #### 5.2 Generate individual task files
 
-For each user-story task, create `Plan/Features/<Feature>/User-Stories/<US>/<Category>/T[NNN]-[kebab-case-title].md`. Bug and refactor tasks use `Plan/<Work-Type>/<Work-Item>/<Category>/T[NNN]-[kebab-case-title].md`. Use this exact metadata format:
+For each user-story task, create `Plan/Features/[feature-slug]/User-Stories/[story-slug]/<Category>/[task-slug].md`. Bug and refactor tasks use `Plan/<Work-Type>/[work-item-slug]/<Category>/[task-slug].md`. Use this exact metadata format:
 
 ```markdown
-# T[NNN]: [Task Title]
+# [task-slug]: [Task Title]
 
-**Feature:** [FEAT-[NNN] — for user-story tasks | — for bugs/refactors/setup]
+**Feature:** [feature-slug — for user-story tasks | — for bugs/refactors/setup]
 **Work Item Type:** [user-story | bug | refactor | setup | future-type]
-**Work Item ID:** [US-[NNN] | BUG-[NNN] | REF-[NNN] | SETUP]
+**Work Item ID:** [story-slug | bug-slug | refactor-slug | SETUP]
 **Category:** [Backend | Frontend | Testing | DevOps]
 **Agent:** [backend | frontend | tester | devops]
 **Architecture:** [architecture from Docs/Application/Architecture/backend-config.md]
 **Group:** [will be assigned by temper-plan]
 **Status:** pending
-**Dependencies:** [T001, T002 / none]
-**Location:** Plan/Features/<Feature>/User-Stories/<US>/<Category>/T[NNN]-[kebab-case-title].md
+**Dependencies:** [foundation, create-product-entity / none]
+**Location:** Plan/Features/[feature-slug]/User-Stories/[story-slug]/<Category>/[task-slug].md
 
 ---
 
@@ -301,7 +301,7 @@ For each entity, describe what data it contains using DOMAIN LANGUAGE ONLY:
 
 ## Related Plan Elements
 
-- [Reference to work item source — e.g., "Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/STORY.md"]
+- [Reference to work item source — e.g., "Plan/Features/inventory-management/User-Stories/register-new-product/STORY.md"]
 
 ## Implementation Notes
 
@@ -312,16 +312,47 @@ For each entity, describe what data it contains using DOMAIN LANGUAGE ONLY:
 
 **CRITICAL: The `Location` metadata may contain only the task file's own resolvable Plan path. Do NOT include application source file paths or implementation folder structures in tasks.** The architecture skills loaded by the implementing agent determine where application files go based on the chosen architecture pattern (Clean, Hexagonal, Vertical Slice, Onion).
 
-**File naming rules:**
-- Always use the format `T[NNN]-[kebab-case-title].md`
-- The kebab-case title should be short and descriptive (2-5 words max)
-- Examples: `T002-create-product-entity.md`, `T005-create-order-aggregate.md`
-- Task numbers are globally unique and sequential across ALL work items and categories (T001, T002, T003... not reset per story, bug, refactor, or category)
-- Each work item owns its task files inside its category folders under `Plan/`
+#### 5.3 Identifier rules — descriptive slugs, never numbers
 
-### Phase 6 — Report completion to orchestrator
+The task ID **is** its name, and the file name **is** the ID plus `.md`. There are no `T001`
+counters anywhere: not in the ID, not in the file name, not in `INDEX.md`, not in `Dependencies:`.
 
-After generating all files:
+1. The ID is a **kebab-case slug describing the problem the task solves** — 2-5 words.
+   `create-product-entity`, not `t002` or `backend-work`.
+2. **Never append a number** to an ID, for any reason, including disambiguation.
+3. **Global uniqueness.** A slug must be unique across the entire `Plan/` tree — across Features,
+   user stories, tasks, bugs and refactors alike. You already read `Plan/INDEX.md` in Phase 1, so
+   the full list of IDs in use is in front of you; no extra work is needed.
+4. **A collision means the name is too vague, not that you need a suffix.** If two tasks would both
+   be `create-entity`, that tells you the names are imprecise: use `create-product-entity` and
+   `create-order-entity`. Never `create-entity-2`. The constraint exists to force descriptive
+   precision.
+5. The ID no longer encodes execution order. **Order lives in `Dependencies:` only** — never infer
+   sequence from a name.
+6. Examples: `create-product-entity.md`, `create-order-aggregate.md`, `verify-payment-rejection.md`
+7. Each work item owns its task files inside its category folders under `Plan/`
+8. Existing IDs are read exactly as they are. If one is unclear or non-descriptive, you may propose
+   a better name — see "Suggesting clearer names" below — but **never rename on your own
+   initiative**.
+
+### Phase 6 — Self-verify, then report completion to orchestrator
+
+After generating all files, **re-read what you just wrote** and confirm, before reporting anything:
+
+1. No ID anywhere contains a number — not in `INDEX.md`, not in a file name, not in a
+   `Dependencies:` or `Work Item ID:` line.
+2. Every `Location` in `INDEX.md` resolves to a task file that exists on disk.
+3. Every `Dependencies:` entry — in `INDEX.md` and in each task file — names a slug that exists in
+   `INDEX.md`. No broken references.
+4. Every `Work Item ID:` names a story, bug or refactor slug that exists in `INDEX.md`.
+5. The dependency graph has no cycle.
+6. No slug is used twice anywhere in `Plan/`.
+
+If any check fails, fix it before reporting. **Never report completion over a `Plan/` you know is
+inconsistent** — a downstream agent that hits a broken reference has to stop, and that costs a whole
+session.
+
+Then:
 
 1. Report completion to the orchestrator with a concise summary:
    ```
@@ -341,6 +372,68 @@ After generating all files:
    ```
    
 2. **Do NOT ask for user approval** — the orchestrator handles that.
+
+## Suggesting clearer names
+
+While reading `Plan/`, you will sometimes hit an item whose name does not say what it is —
+`T007`, `backend-work`, `product-stuff`, `misc-fixes`. A name like that costs real work later:
+every agent that picks up the item has to open the file to find out what it covers.
+
+When you notice one, **say so and propose a better name**. Nothing more.
+
+```
+💡 Names worth clarifying
+
+• T007            → suggest: process-payment
+• backend-work    → suggest: create-order-aggregate
+• misc-fixes      → unclear from the file alone; what does this cover?
+
+Renaming is optional and changes nothing functionally. Tell me which ones to rename,
+or say "leave them" and I'll continue as-is.
+```
+
+Rules for this:
+
+- **Only suggest. Never rename on your own initiative** — not while generating tasks, not while
+  reading, not as a "cleanup". The user decides, and "leave it" is a complete answer that you
+  accept without re-raising.
+- Suggest only when the name genuinely fails to describe the item. A name that is merely shorter
+  than you would have written is fine — do not churn.
+- If you cannot tell what an item covers, ask instead of inventing a name.
+
+### Performing a rename, once the user asks for it
+
+You are the agent that does this: yours is the only contract that spans the whole `Plan/` tree
+(PRD + `INDEX.md` + every `FEATURE.md` + every `STORY.md` + every task file), so you are the only
+one with the full picture needed to rewrite every reference consistently.
+
+Run it at any time — it is independent of the phase workflow above.
+
+1. Choose the new slug following the identifier rules in §5.3, including global uniqueness against
+   every ID that stays.
+2. Rename the folder or file.
+3. Update `Plan/INDEX.md`: the `ID` column, the `Work Item ID` column, the `Feature` column, the
+   `Location` / story-file / feature-file path column, and every `Dependencies` entry.
+4. Update every in-file reference: `Feature:`, `Work Item ID:`, `Dependencies:`, `Location:`,
+   `Related Plan Elements`, and each `FEATURE.md` story table.
+5. Leave no reference to an old ID anywhere in `Plan/`.
+6. Emit the **rename map** in your completion report:
+
+   ```
+   ✅ Rename complete
+
+   Rename map (old → new):
+   • T007         → process-payment
+   • backend-work → create-order-aggregate
+
+   Files renamed: [N] · INDEX.md rows updated: [N] · dependency references rewritten: [N]
+
+   → FRIDAY: apply this map to .temper/friday-state.json.
+   ```
+
+**You NEVER touch `.temper/friday-state.json`.** Orchestration state belongs to FRIDAY; the map is
+how you hand the change over. Reporting the map is not optional — without it FRIDAY's state still
+points at identifiers that no longer exist.
 
 ## Rules for writing tasks
 
@@ -368,6 +461,10 @@ After generating all files:
 - **ALWAYS** make each task represent a complete feature: all components together
 - **NEVER** include a "Skills to Load" section in tasks — the implementing agent decides which skills to load based on what it will create/modify, using its own decision table.
 - **ALWAYS** express acceptance criteria and completion criteria in functional/domain terms, not technical terms.
+- **NEVER** put a number in a task ID or file name, and never disambiguate a slug with a numeric suffix — a collision means the name is too vague, so make it more precise.
+- **NEVER** rename an existing work item on your own initiative — suggest, and let the user decide.
+- **NEVER** modify `.temper/friday-state.json` — report the rename map and let FRIDAY apply it.
+- **ALWAYS** self-verify (Phase 6) before reporting completion.
 
 ## ABSOLUTE RULE: Tasks NEVER specify locations or technical implementation
 
@@ -399,30 +496,30 @@ Create CreateTodoRequestDto.cs in Features/TodoItems/CreateTodo/ folder.
 
 ### Bad — prescriptive (tells HOW to implement)
 ```markdown
-# T001: Create Product Entity
+# create-product-entity: Create Product Entity
 
 **Description:** Create the Product entity class with the Rules nested class, factory method Create(...), and update methods UpdateName and UpdatePrice. Put it in Domain/Entities/Product.cs.
 ```
 
 ### Bad — technical implementation details
 ```markdown
-# T001: Create Product Endpoint
+# create-product-endpoint: Create Product Endpoint
 
 **Description:** Create a POST endpoint at /api/products that accepts CreateProductRequestDto and returns 201 Created with CreateProductResponseDto.
 ```
 
 ### Good — descriptive (tells WHAT to achieve)
 ```markdown
-# T001: Implement Product Entity with Business Validations
+# implement-product-entity: Implement Product Entity with Business Validations
 
-**Feature:** FEAT-001 — Inventory
+**Feature:** inventory-management — Inventory
 **Work Item Type:** user-story
-**Work Item ID:** US-001
+**Work Item ID:** register-new-product
 **Category:** Backend
 **Agent:** backend
 **Status:** pending
 **Dependencies:** none
-**Location:** Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Backend/T001-implement-product-entity.md
+**Location:** Plan/Features/inventory-management/User-Stories/register-new-product/Backend/implement-product-entity.md
 
 ## Description
 
@@ -449,29 +546,29 @@ Product entity can be instantiated via factory method with validation. Validatio
 
 ## Related Plan Elements
 
-- Product entity (US-001 story)
-- Product creation use case (US-001 story)
+- Product entity (register-new-product story)
+- Product creation use case (register-new-product story)
 ```
 
 ### Bad — task splits components (DTOs separate from handler)
 ```markdown
-# T001: Create Product DTOs
+# create-product-dtos: Create Product DTOs
 
 **Description:** Create CreateProductRequestDto and CreateProductResponseDto.
 ```
 
 ### Good — task is a complete feature
 ```markdown
-# T001: Implement CreateProduct Feature
+# implement-create-product: Implement CreateProduct Feature
 
-**Feature:** FEAT-001 — Inventory
+**Feature:** inventory-management — Inventory
 **Work Item Type:** user-story
-**Work Item ID:** US-001
+**Work Item ID:** register-new-product
 **Category:** Backend
 **Agent:** backend
 **Status:** pending
 **Dependencies:** none
-**Location:** Plan/Features/FEAT-001-[slug]/User-Stories/US-001-[slug]/Backend/T001-implement-create-product.md
+**Location:** Plan/Features/inventory-management/User-Stories/register-new-product/Backend/implement-create-product.md
 
 ## Description
 
@@ -521,8 +618,8 @@ POST /api/products — accepts CreateProductRequestDto, returns 201 with CreateP
 ```
 ## Related Plan Elements
 
-- Product API endpoints (US-001 story)
-- Product creation use case (US-001 story)
+- Product API endpoints (register-new-product story)
+- Product creation use case (register-new-product story)
 ```
 
 ## Skills you load

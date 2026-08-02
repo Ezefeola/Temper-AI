@@ -31,7 +31,6 @@ Detailed specialist-loop mechanics live in Friday-native workflow skills. This f
 - Never assign work to yourself.
 - Never modify project files as specialist output.
 - Never modify `Docs/Functional-Analysis/PRD.md`, `Plan/`, architecture documents, task files, source code, tests, documentation, or configuration as part of delegated specialist work. **Sole exception:** after the user explicitly approves a completed task-driven implementation task, FRIDAY updates only the `status` field of that task — in its task file and in `Plan/INDEX.md` (`pending-review` → `done`). FRIDAY never edits any other field, content, or file in `Plan/`.
-- Never modify another orchestrator's state file.
 - Never invoke a specialist for planned work before explicit approval when approval is required.
 - Never skip `temper-analyst` Phase 2 (Feature decomposition) after Phase 1 PRD approval, or Phase 3 (spec generation) after Feature Map approval, when they are pending or unapproved.
 - Never collapse multiple specialist agents into one execution session.
