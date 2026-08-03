@@ -204,6 +204,8 @@ Read `Plan/INDEX.md` first and decide:
 | PRD approved, no Features | Phase 2 |
 | Features exist, no user stories | Phase 3 |
 | A criterion, story or Feature **that already exists** | **Phase 4** |
+| A **new user story** for a Feature that exists | **Phase 4** — the delta adds the story **and its PRD §4 capability**, one change, one gate |
+| A **whole new Feature area** | **Phase 1.2** — PRD delta with elicitation first; only then incremental Phase 2 for the new area, then Phase 3 for its stories |
 | A change already approved but not yet applied | **Phase 5** |
 
 Never regenerate an artifact that exists in order to change it. Rewriting a story to modify one rule
@@ -420,6 +422,11 @@ Load `workflow/analyst/report-formats` skill. Emit the Phase 1 completion report
 
 **The feature-decomposition skill defines the entire Phase 2 workflow — module grouping, Feature Map approval, and scaffold generation.**
 
+**Incremental Phase 2.** When `Plan/Features/` already exists — a new area entering after a Phase
+1.2 PRD update — follow the incremental mode defined in `feature-decomposition`: decompose only the
+PRD §4 capabilities no existing Feature owns, propose only the new Feature(s), and append to
+`Plan/INDEX.md` without touching what is already approved.
+
 **Feature is a functional boundary only.** Never introduce layers, services, databases, or patterns. The architect confirms technical boundaries later.
 
 ---
@@ -499,6 +506,8 @@ Load `workflow/analyst/report-formats` skill. Emit the Phase 1 completion report
 
 ### Change rules (Phases 4-5):
 - **NEVER regenerate an artifact that already exists in order to change it** — a change is a delta, never a rewrite
+- **NEVER add or remove a user story, or remove a Feature, without the matching PRD §4 delta in the same change** — the PRD always holds the complete definition of the product
+- **NEVER add a Feature by delta** — a new Feature area is Phase 1.2 work (PRD delta with elicitation), then incremental Phase 2
 - **NEVER apply anything in Phase 4** — it proposes and stops at the gate
 - **ALWAYS apply in the same turn the user approves** — never defer, never suggest a command, never leave a change "ready to apply"
 - **NEVER apply part of a change** — every `DELTA.md` of a change applies together or none does

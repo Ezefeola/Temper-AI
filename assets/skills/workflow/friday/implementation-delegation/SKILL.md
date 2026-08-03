@@ -16,7 +16,7 @@ This skill defines the execution-agent delegation contract for FRIDAY.
 When loaded, it is authoritative for:
 
 - Task-file execution prompts.
-- Approved direct-action implementation prompts.
+- Approved direct-action implementation prompts, and the close-out that records spec debt.
 - Bugfix prompts without a task file.
 - Delegating a `stale` task and handling an `obsolete` one.
 - Implementation-agent recovery prompts.
@@ -184,6 +184,51 @@ Rules:
 - Include `Constraints:` only when FRIDAY must preserve the no-task direct-action boundary or another user-approved limit.
 - Do not pretend a task ID, work item ID, or artifact exists when it does not.
 
+## Approved direct-action close-out — the spec-debt question
+
+A direct action is a deliberate escape from the task circuit — but when it changes behaviour the
+specification covers, the code and the spec now disagree and nothing else will ever notice: no
+task went `stale`, no delta exists, and the implementer never opened a story. The close-out is the
+one moment to record that.
+
+**When the checkpoint closes an approved direct action** (`current_execution_mode: direct-action`)
+**and `Plan/INDEX.md` exists**, ask — FRIDAY does not infer this, and neither did the implementer:
+
+```text
+Direct action complete. Did it change behaviour the specification covers — something a
+story's criterion describes differently now, or new behaviour no criterion mentions?
+
+• Yes — I record it as spec debt; the analyst reconciles the spec when you pick it up.
+• No — nothing specified was touched, nothing to record.
+```
+
+On **yes**, append one entry to `Plan/INDEX.md § Spec debt`, creating the section right after
+`§ Pending reconciliation` (or where that section would go) if it does not exist:
+
+```markdown
+## Spec debt
+
+_Behaviour changed by an approved direct action, outside the specification. The analyst
+reconciles each entry through a Phase 4 change proposal, which removes it from here._
+
+- 2026-08-02 · discount validation during order updates — invalid discounts are now rejected
+  and valid ones preserved (story: place-order)
+```
+
+One line per entry: date · affected area · what the behaviour is now, taken from the delegation
+prompt's `Expected behavior:` and the agent's completion report. Name the story only when the
+user named it — never guess which story covers the area.
+
+Rules:
+
+- Skip the question entirely for direct bugfixes, for cycle agents, and when `Plan/INDEX.md` does
+  not exist — a project with no specification has no spec debt.
+- "No" writes nothing. Never record debt the user did not confirm.
+- FRIDAY only ever **appends** here. Entries are cleared by `spec-delta-apply` when a change whose
+  registration says `Settles spec debt:` is applied — never by FRIDAY, never at close.
+- Recording is not scheduling: do not route to the analyst in the same session, and do not push
+  for reconciliation. `work-status` surfaces the entries; the user decides when.
+
 ## Recovery Contract
 
 When an implementation agent failed after creating partial work, re-delegate with the minimum continuation context:
@@ -246,6 +291,19 @@ already covers the ones it needs.
 **If the user chooses the document, it is generated before the frontend task is delegated**, not
 alongside it. Load `workflow/document-ownership` for what the file is and who else reads it.
 
+## Plan integrity before a Feature's first implementation task
+
+When the task about to be delegated is the **first of its Feature to leave `pending`** — every task
+of that Feature still reads `pending` in `Plan/INDEX.md` — offer a full `Plan/` integrity audit
+before delegating, using the offer format in `workflow/plan-integrity`. This is the last cheap
+moment to catch a criterion no task covers or a reference that will stop an implementer mid-session.
+
+The user decides. Declining is a complete answer — delegate the task and do not re-offer for the
+same Feature unless a new signal appears (a Level 1 finding, a broken reference reported by an
+agent, a recovery that touched `Plan/`). If the user accepts, the audit is delegated to
+`temper-tasks` with the prompt `Audit Plan/ integrity` — a normal specialist session; the
+implementation task follows in a later session, per the one-agent rule.
+
 ## Pre-Delegation Checklist
 
 - The target agent is a task-driven implementation or execution step.
@@ -259,6 +317,7 @@ alongside it. Load `workflow/document-ownership` for what the file is and who el
 - The task is not `obsolete`. An obsolete task is never delegated.
 - No approved change is waiting to be applied. Apply it first — this task may be one it makes `stale`.
 - If this is frontend work consuming backend endpoints, the contract source is already settled.
+- If this is the first task of its Feature to leave `pending`, the integrity-audit offer was made — accepting and declining are both valid outcomes.
 
 If any check fails, rewrite to the smallest prompt that preserves the missing information.
 

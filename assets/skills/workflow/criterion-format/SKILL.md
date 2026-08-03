@@ -71,6 +71,23 @@ Scenarios are written in Given/When/Then and must be verifiable by a human witho
 A criterion needs at least one scenario. It does not need all three labels — a pure constraint may
 have only an `**Error**`, a pure capability only a `**Happy**`.
 
+### The checkbox — approval state
+
+The checkbox each scenario opens with means exactly one thing: **whether the user has approved the
+work that implements this criterion.**
+
+- `- [ ]` — not yet approved. Every writer writes scenarios this way, always.
+- `- [x]` — the user approved every task that declares this criterion in its `Implements:`.
+
+**FRIDAY is the only agent that writes `[x]`**, at exactly one moment: its post-approval checkpoint
+(Step G), when the user approves the last `pending-review` task declaring the criterion. No other
+agent ever marks or unmarks a checkbox — not the implementer that built the behaviour, not the
+tester whose tests pass. For everyone else the checkbox state is read-only.
+
+A checkbox is never unmarked in place. When a criterion changes, `workflow/analyst/spec-delta-apply`
+replaces the whole block with the delta's version — written `- [ ]` — so a modified criterion
+returns to unapproved by construction, in the same change application that marks its tasks `stale`.
+
 ---
 
 ## Identifier rules — descriptive slugs, never numbers
@@ -155,5 +172,7 @@ creates two versions that drift apart silently.
 - **NEVER leave a criterion without a statement**, forcing the reader to infer the rule from
   examples.
 - **NEVER include technical detail** in a statement or a scenario.
+- **NEVER mark or unmark a scenario checkbox** — `[x]` is written by FRIDAY alone, when the user
+  approves the last task declaring the criterion. Always write new scenarios as `- [ ]`.
 - **ALWAYS stop and report** when a referenced criterion does not resolve — never guess.
 - **NEVER rename an existing criterion on your own initiative.**

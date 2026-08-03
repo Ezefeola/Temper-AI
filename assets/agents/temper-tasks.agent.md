@@ -426,27 +426,12 @@ counters anywhere: not in the ID, not in the file name, not in `INDEX.md`, not i
 
 ### Phase 6 — Self-verify, then report completion to orchestrator
 
-After generating all files, **re-read what you just wrote** and confirm, before reporting anything:
+After generating all files, **re-read what you just wrote** and verify it before reporting anything.
 
-1. No ID anywhere contains a number — not in `INDEX.md`, not in a file name, not in a
-   `Dependencies:` or `Work Item ID:` line.
-2. Every `Location` in `INDEX.md` resolves to a task file that exists on disk.
-3. Every `Dependencies:` entry — in `INDEX.md` and in each task file — names a slug that exists in
-   `INDEX.md`. No broken references.
-4. Every `Work Item ID:` names a story, bug or refactor slug that exists in `INDEX.md`.
-5. The dependency graph has no cycle.
-6. No slug is used twice anywhere in `Plan/`.
-7. Every slug in an `Implements:` field resolves to a `### Criterion:` header in the `STORY.md` of
-   that task's `Work Item ID`. For a task under a bug, it resolves in the `STORY.md` named by the
-   `**Story:**` field of that bug's `BUG.md`, and that field is present.
-8. **Full criterion coverage:** every criterion of every story appears in at least one task's
-   `Implements:` — none unassigned.
-   More than one task may implement the same criterion, and that is not a duplicate: a criterion can
-   need one task for what comes in from now on and another for reconciling what is already stored.
-   What must never happen is a criterion nobody implements.
-9. `Plan/INDEX.md § Pending reconciliation` is empty or gone — every entry became a task.
-10. No task file contains a `Business Rules`, `Acceptance Criteria` or `Related Plan Elements`
-    section — that content belongs to the criteria, not to the task.
+Load `workflow/plan-integrity` and run its **canonical checklist (C1–C12) at write-time semantics**
+over what you just wrote. That skill is the single source of truth for what a healthy `Plan/` looks
+like — the checks are not restated here. At write time, `§ Pending reconciliation` must be empty or
+gone (every entry became a task), per the skill's dual-semantics table.
 
 If any check fails, fix it before reporting. **Never report completion over a `Plan/` you know is
 inconsistent** — a downstream agent that hits a broken reference has to stop, and that costs a whole
@@ -472,6 +457,22 @@ Then:
    ```
    
 2. **Do NOT ask for user approval** — the orchestrator handles that.
+
+## Audit mode — verify the whole `Plan/` tree without generating anything
+
+Run this only when FRIDAY delegates it explicitly with `Audit Plan/ integrity`. It is independent
+of the phase workflow above: no project-state question, no task generation, no SETUP.
+
+You are the agent that does this for the same reason you perform renames: yours is the only
+contract that spans the whole `Plan/` tree, so you are the only one with the full picture.
+
+1. Load `workflow/plan-integrity` and `workflow/criterion-format` (checks C6 and C7 read criteria).
+2. Walk the entire `Plan/` tree and run the **canonical checklist (C1–C12) at audit-time
+   semantics** — pending work is reported as pending, never as breakage.
+3. Emit the **audit report** in the format defined by `workflow/plan-integrity`, grouped
+   BROKEN / DRIFT / PENDING, with evidence and suggested fixes.
+4. **Change nothing.** The audit is read-only: no fix, no rename, no cleanup, however obvious.
+   Fixes are separate work the user approves after reading the report.
 
 ## Suggesting clearer names
 
@@ -706,6 +707,8 @@ Expose the product registration capability and its creation use case.
 | NEW project | `workflow/criterion-format` + `setup-tasks` |
 | EXISTING project | `workflow/criterion-format` |
 | The request targets a bug or a refactor | the above + `workflow/bug-refactor-items` |
+| Phase 6 (every generation run) | the above + `workflow/plan-integrity` |
+| FRIDAY delegated `Audit Plan/ integrity` | `workflow/plan-integrity` + `workflow/criterion-format` only |
 
 `workflow/criterion-format` is always loaded: every task declares the criteria it implements, and
 you cannot assign a criterion you cannot read.

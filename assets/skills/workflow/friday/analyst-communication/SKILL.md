@@ -182,14 +182,14 @@ Route to Phase 4 when all of these hold:
 
 Signals FRIDAY can read without inspecting the whole project: `approved_plan` shows Phase 3 complete, `completed_tasks` is non-empty, or `Plan/INDEX.md` already lists the Feature or story named in the request.
 
-Boundaries that are **not** Phase 4:
+Boundaries and neighbouring cases:
 
 | Request | Route |
 |---|---|
-| A behaviour the specification never covered, in a Feature that exists | Phase 3 — new story, not a change |
+| A new capability (user story) in a Feature that exists | **Phase 4** — the change adds the story and its PRD §4 capability in one gated delta. Never Phase 3: spec generation is for building under an approved PRD scope, and this capability is not in it yet |
 | A bug: the code does not do what the specification already says | Not the analyst. Ask the user whether to track it or fix it directly — `workflow/friday/implementation-delegation` |
 | A refactor: code quality or performance, with no change in behaviour | Not the analyst. Same question — `workflow/friday/implementation-delegation` |
-| A whole new Feature area on an approved PRD | Phase 2 |
+| A whole new Feature area on an approved PRD | **Phase 1.2 first** — the PRD delta, with elicitation for the new area. Only after the updated PRD is approved, Phase 2 decomposes the new area incrementally, then Phase 3 writes its stories. Never straight to Phase 2: it partitions PRD §4, and the area is not there yet |
 
 The analyst applies its own detection rule when it starts, so a wrong call is recoverable. If the analyst reports that the request is generation rather than change, re-delegate to the phase it names instead of arguing the point. If FRIDAY genuinely cannot tell whether the specification already covers the request, delegate Phase 4 — the analyst reads the specification and FRIDAY does not.
 

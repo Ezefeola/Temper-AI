@@ -12,7 +12,7 @@
 | `friday-discovery-communication` | FRIDAY ↔ discovery scope-approval loop contract |
 | `friday-analyst-communication` | FRIDAY ↔ analyst loop contract |
 | `friday-architect-communication` | FRIDAY ↔ architect loop contract |
-| `friday-implementation-delegation` | FRIDAY ↔ implementation-agent delegation contract |
+| `friday-implementation-delegation` | FRIDAY ↔ implementation-agent delegation contract, including the direct-action close-out (the spec-debt question) |
 | `friday-work-status` | What FRIDAY reads and reports when asked how the work is going |
 
 ## Discovery
@@ -41,6 +41,7 @@
 |---|---|
 | `architect-design-workflow` | Mode A (Architectural Design) workflow — PRD analysis through document generation |
 | `architect-problem-solving-workflow` | Mode B (Problem Solving) workflow — problem analysis through architectural plan |
+| `architect-exploration-workflow` | Mode C (Exploration) workflow — technical conversation without stakes: no artifacts, no decisions, disposable closing summary |
 | `architect-proposal-formats` | Structured architecture proposal and clarification formats |
 | `architect-document-templates` | Templates for generated architecture and config documents |
 
@@ -116,10 +117,12 @@ data-access leaves are grouped under `backend/dotnet/orms/ef-core/`.
 
 | Skill | Description |
 |---|---|
-| `criterion-format` | Canonical `### Criterion:` block — its identifier, its statement, and its `Happy` / `Edge` / `Error` scenarios |
+| `criterion-format` | Canonical `### Criterion:` block — its identifier, its statement, its `Happy` / `Edge` / `Error` scenarios, and the user-approval checkbox each scenario carries |
 | `setup-tasks` | Foundational setup-task generation for new projects |
 | `bug-refactor-items` | `BUG.md` and `REFACTOR.md` format, and the triage that decides whether a bug declares a criterion |
 | `task-lifecycle` | Canonical task status flow and readiness/completion procedures for implementation agents |
+| `plan-integrity` | Canonical integrity checklist for the `Plan/` tree: FRIDAY's Level 1 INDEX check, temper-tasks' Phase 6 self-verify, and the full read-only audit |
+| `code-spec-audit` | On-demand code↔spec audit run by temper-discovery: verifies a Feature's code against its criteria and sweeps for beyond-spec behaviour, read-only with `file:line` evidence |
 | `document-ownership` | Which agent produces which project document, and the link-never-duplicate rule |
 
 ## Documentation

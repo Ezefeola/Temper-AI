@@ -45,6 +45,25 @@ or adjusts technical boundaries later.
 2. Focus on §4 Functional Scope — the authoritative list of capabilities.
 3. Check §9 Open Questions. If any item is `[BLOCKING RISK]`, stop and surface it — decomposition
    requires a settled scope.
+4. Check whether `Plan/Features/` already exists. If it does, this run is **incremental** — see
+   below. If it does not, this is the initial decomposition and the rest of the workflow applies
+   as written.
+
+#### Incremental mode — `Plan/Features/` already exists
+
+This happens when a new Feature area entered through a Phase 1.2 PRD update after the initial
+decomposition. The existing Features are approved work; this run only decomposes what is new.
+
+- **Scope = only the PRD §4 capabilities no existing Feature owns.** Read every existing
+  `FEATURE.md` and collect the owned capabilities; the difference against §4 is your input.
+  If nothing is unowned, stop and report — there is nothing to decompose.
+- **Never regroup, rename, split, or merge an existing Feature**, and never move a capability an
+  existing Feature owns. Those are changes — Phase 4 territory — not decomposition.
+- The Feature Map proposal (Phase C) presents **only the new Feature(s)**, plus their dependencies
+  on existing ones. Coverage check reads: `[N]/[N] unowned PRD §4 capabilities assigned`.
+- Phase D **appends**: new Feature folders, new `## Features` rows in `Plan/INDEX.md` — it never
+  rewrites the INDEX or touches existing rows. The Phase E self-verification applies to what was
+  added, plus check 4 (global slug uniqueness) against the whole tree as always.
 
 ### Phase B — Group capabilities into Features
 

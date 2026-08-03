@@ -53,12 +53,15 @@ Emitted at the very start of execution, before Phase 1.
 Emitted after Phase 1 — detecting the operating mode.
 
 ```
-🔍 Mode detected: [Architectural Design | Problem Solving]
+🔍 Mode detected: [Architectural Design | Problem Solving | Exploration]
    Basis: [one sentence explaining what in the input determined this]
    Context source: [Docs/Functional-Analysis/PRD.md | provided description | existing system | mixed]
 
-→ Proceeding to [Phase 2-A | Phase 2-B].
+→ Proceeding to [Phase 2-A | Phase 2-B | Phase 2-C].
 ```
+
+For Exploration, only this mode report and the closing summary are structured — the turns in
+between are plain conversation, and their rules live in `workflow/architect/exploration-workflow`.
 
 If the mode is genuinely ambiguous, emit the clarification request format below and stop.
 

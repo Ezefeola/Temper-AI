@@ -38,6 +38,10 @@ here follows it exactly.
 6. **NEVER author the affected-tasks table by hand** — it is derived from `Implements:` fields.
 7. **NEVER decide on your own what happens to data that already exists** — ask the user (Phase F).
 8. **NEVER stop short of the approval report** — the change is not proposed until the user sees it.
+9. **NEVER propose adding or removing a user story, or removing a Feature, without the matching PRD
+   §4 delta in the same change** — the PRD always holds the complete definition of the product.
+10. **NEVER add a Feature by delta.** A new Feature area is Phase 1.2 work (PRD delta with
+    elicitation), then incremental Phase 2 — stop and report the routing instead of writing one.
 
 ---
 
@@ -56,7 +60,11 @@ Give the change a **descriptive kebab-case slug**, following the identifier rule
 `workflow/criterion-format`: business language, no numbers, no numeric suffixes.
 `product-discounts`, not `change-1`.
 
-The slug must be unique among the changes currently listed in `Plan/INDEX.md § Pending changes`.
+The slug must be unique among the changes currently listed in `Plan/INDEX.md § Pending changes`
+**and among the applied changes recorded in `Plan/CHANGELOG.md`**, if that file exists. A reused
+slug makes every historical reference to the original ambiguous — the `HISTORY.md` entries that
+carry its rationale and any `Obsolete since: · [slug]` block still awaiting a user decision. The
+changelog is one line per change; checking it costs one short read.
 
 ### Phase B — Locate every target
 
@@ -106,7 +114,29 @@ The delta lives at the level of the artifact **whose children change**:
 |---|---|
 | Criteria of a user story | `Plan/Features/<feature>/User-Stories/<story>/Changes/DELTA.md` |
 | User stories of a Feature (added, removed, moved) | `Plan/Features/<feature>/Changes/DELTA.md` |
-| Features of the project (added, removed) | `Plan/Changes/DELTA.md` |
+| Features of the project (**removed only** — see below) | `Plan/Changes/DELTA.md` |
+| Capabilities of the PRD §4 | `Docs/Functional-Analysis/Changes/DELTA.md` |
+
+**A new Feature is never a delta.** A Feature is several capabilities at once, and that needs real
+elicitation — gaps, roles, contradictions — which is Phase 1 machinery, not a mechanical proposal.
+If the request is a whole new Feature area, stop and report it as Phase 1.2 work (PRD delta first,
+then incremental Phase 2). Removing a Feature stays here.
+
+**The PRD moves with the specification — always, in the same change.** PRD §4 is the authoritative
+capability list, and a user story exists because a §4 capability does. So:
+
+| The change | The PRD delta it must include |
+|---|---|
+| Adds a user story | `ADDED` capability in §4 |
+| Removes a user story | `REMOVED` capability from §4 |
+| Removes a Feature | `REMOVED` capabilities from §4 — every one the Feature owned |
+| Only touches criteria inside existing stories | none — behaviour detail lives below §4 granularity |
+
+A delta that adds or removes a story, or removes a Feature, **without its PRD delta in the same
+change, is invalid.** A PRD that no longer lists what the specification builds — or still lists
+what it no longer builds — breaks every downstream scope validation (`spec-generator` and
+`temper-tasks` both check against §4) and violates the rule that the PRD holds the complete
+definition of the product.
 
 One change may produce several `DELTA.md` files at different levels. That is expected — they are
 bound together by the change slug, registered as one entry (Phase G) and approved as one unit.
@@ -184,7 +214,16 @@ needs reconciling.
   of the delta that survives it: `spec-delta-apply` copies them into `HISTORY.md` before deleting
   this file. A delta without them destroys the reason the change was made.
 - For a delta at Feature level, replace the criteria sections with `ADDED` / `REMOVED User Stories`,
-  keeping the same `Why:` requirement.
+  keeping the same `Why:` requirement. **An `ADDED` user story carries the complete story** — its
+  slug, title, the §4 capability line it delivers, and every criterion block in full — for the same
+  reason `MODIFIED` carries the complete criterion: application must be mechanical, and Phase 5
+  creates the `STORY.md` from nothing but this delta. Its tasks are created by `temper-tasks` after
+  application, like any `ADDED` criterion's. A `REMOVED` user story carries only the slug and the
+  `Why:`.
+- For the PRD delta (`Docs/Functional-Analysis/Changes/DELTA.md`), the sections are `ADDED` /
+  `MODIFIED` / `REMOVED Capabilities`. Each entry is the §4 capability line, verbatim as it will
+  read (or read, for removals). `Was:` and `Why:` are required on `MODIFIED` and `REMOVED` exactly
+  as for criteria.
 
 **Before writing, verify against the target artifact:**
 
@@ -292,9 +331,17 @@ it directly after `## Features`. **Change nothing else in `INDEX.md`.**
 |---|---|
 | Plan/Features/[feature]/User-Stories/[story]/Changes/DELTA.md | criteria |
 | Plan/Features/[feature]/Changes/DELTA.md | stories |
+
+Settles spec debt: [the entry line from § Spec debt, verbatim — omit this line when the change
+settles none]
 ```
 
 This section is the registry of work in flight. `spec-delta-apply` deletes it on approval.
+
+**When the change reconciles a `§ Spec debt` entry** — the user asked to reconcile it, or a
+target's behaviour is what an entry records — quote that entry verbatim in `Settles spec debt:`.
+That line is how `spec-delta-apply` knows to clear the entry when the change applies. Do not
+delete the entry yourself — proposing settles nothing.
 
 ### Phase H — Self-verification, then the approval report
 

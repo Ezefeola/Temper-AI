@@ -3,8 +3,9 @@ name: friday-discovery-communication
 description: >
   Discovery communication contract for FRIDAY. Load when FRIDAY delegates to
   temper-discovery, runs the scope-approval loop for a brownfield existing
-  codebase, or hands the resulting Discovery artifacts to temper-analyst for
-  PRD generation or delta update.
+  codebase, hands the resulting Discovery artifacts to temper-analyst for
+  PRD generation or delta update, or delegates the on-demand code↔spec audit
+  ("Audit Feature <slug> against its specification").
 ---
 
 # FRIDAY Discovery Communication Contract
@@ -35,7 +36,35 @@ Route to `temper-discovery` before `temper-analyst` when ALL of these hold:
 
 Do NOT route to `temper-discovery` when the PRD already covers the area, the
 project is greenfield, or the user only needs technical/architecture exploration
-(use `temper-architect` or `explore`).
+(use `temper-architect` or `explore`). **One exception: the code↔spec audit
+below, which exists precisely because the specification already covers the area.**
+
+## When to route the audit mode
+
+Route to `temper-discovery` in **audit mode** when the user asks whether the code still matches
+its specification — "does the code of [feature] satisfy its criteria?", "audit [feature] against
+the spec", suspicion of drift after direct actions or manual edits — and the Feature (or story)
+has criteria in `Plan/`.
+
+The prompt is exactly one line, mirroring `Audit Plan/ integrity`:
+
+```text
+Audit Feature [feature-slug] against its specification
+```
+
+(or the story slug, for a single story). Nothing more — no file paths, no criteria, no skill
+names. The agent resolves everything from `Plan/INDEX.md`.
+
+Audit-mode rules:
+
+- **One-shot session, not a cycle.** No scope-approval loop, no `active_cycle` — the scope is in
+  the prompt. A normal specialist session with the mandatory checkpoint.
+- The output is a **report only** — nothing was written, so there is no output to approve and no
+  task to close at Step G. Present the findings without rewriting them.
+- Every suggested route in the report — a bug work item via `temper-tasks`, an analyst Phase 4
+  change, a tester verification task — is a **separate, explicitly approved delegation** in a
+  later session. Never chain one onto the audit session.
+- On-demand only. FRIDAY never schedules or auto-triggers the audit.
 
 ## Prompt Contract
 

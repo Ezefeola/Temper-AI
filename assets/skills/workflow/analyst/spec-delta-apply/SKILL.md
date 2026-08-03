@@ -126,7 +126,15 @@ including) the next `###` header or the next `##` section.
 **Do not reformat, reorder or reword anything the delta did not name.**
 
 For a Feature-level delta, apply the same operations to the `FEATURE.md` story table and the
-`Plan/INDEX.md` story rows.
+`Plan/INDEX.md` story rows. An `ADDED` user story is created whole from the delta — its folder,
+its `STORY.md` with every criterion block the delta carries, its `FEATURE.md` table row, and its
+`Plan/INDEX.md` row. Its tasks do not exist yet; the completion report routes them to
+`temper-tasks`.
+
+For the PRD delta (`Docs/Functional-Analysis/Changes/DELTA.md`), apply the same operations to the
+§4 capability list of `Docs/Functional-Analysis/PRD.md`: `ADDED` capabilities are appended,
+`MODIFIED` ones replaced whole, `REMOVED` ones deleted. Touch nothing in the PRD outside §4 —
+this is the capability list moving with the specification, not a PRD rewrite.
 
 ### Phase D — Record the rationale
 
@@ -138,6 +146,7 @@ first change. The history file sits beside the artifact:
 | `.../User-Stories/<story>/STORY.md` | `.../User-Stories/<story>/HISTORY.md` |
 | `.../Features/<feature>/FEATURE.md` | `.../Features/<feature>/HISTORY.md` |
 | `Plan/INDEX.md` | `Plan/HISTORY.md` |
+| `Docs/Functional-Analysis/PRD.md` | `Docs/Functional-Analysis/HISTORY.md` |
 
 **Newest entry first**, directly under the title:
 
@@ -264,14 +273,42 @@ Only after Phases C, D and E all succeeded, and in this order:
    one gets the category appended, and the owner is notified.
    ```
 
-2. Delete every `Changes/` folder belonging to this change.
-3. Delete the change's entry from `Plan/INDEX.md § Pending changes`. If it was the last one, delete
+2. **Record the change in `Plan/CHANGELOG.md`** — one line, newest first, creating the file with
+   its header if it does not exist:
+
+   ```markdown
+   # Plan Changelog
+
+   _One line per applied specification change, newest first. Written by
+   `workflow/analyst/spec-delta-apply` when a change is applied. This file answers what
+   changed and when; the why lives in each artifact's `HISTORY.md`._
+
+   - [YYYY-MM-DD] · **[change-slug]** — [feature-slug]/[story-slug] · criteria: [N] added, [N] modified, [N] removed · tasks: [N] stale, [N] obsolete
+   ```
+
+   List every artifact the change touched, comma-separated; for a project-level delta write the
+   level instead of a story (`project · feature added: gift-cards`). Omit any count that is zero.
+   **No rationale here — one line is the whole entry.** The why lives in the `HISTORY.md` files
+   written in Phase D; this file only answers what changed and when.
+
+   If a line for this change-slug already exists — a previous application that failed after this
+   step — leave it and never append a second. Same principle as the pre-flight: already-applied is
+   not a failure.
+
+3. Delete every `Changes/` folder belonging to this change.
+4. If the change's registration in `§ Pending changes` carries a `Settles spec debt:` line, delete
+   each quoted entry from `Plan/INDEX.md § Spec debt` — and the section itself when it empties. An
+   entry already absent is a retried application, not a failure. Never touch an entry the
+   registration did not quote. This comes **before** step 5, which deletes the registration the
+   line lives in.
+5. Delete the change's entry from `Plan/INDEX.md § Pending changes`. If it was the last one, delete
    the section too.
 
-**Step 1 comes before step 2 for the same reason cleanup comes last.** The `DELTA.md` is about to be
-deleted and it is the only place the reconciliation is written. Deleting it first would destroy work
-the user explicitly approved, leaving a system whose data contradicts its own specification and no
-record that anyone ever noticed.
+**Steps 1 and 2 come before step 3 for the same reason cleanup comes last.** The `DELTA.md` is about
+to be deleted and it is the only place the reconciliation is written; and once the `Changes/` folders
+and the `§ Pending changes` entry are gone, the changelog line is the only global record that the
+change ever happened. Deleting first would destroy work the user explicitly approved, leaving a
+system whose data contradicts its own specification and no record that anyone ever noticed.
 
 It goes in `Plan/INDEX.md` and not in the completion report because a report is not durable: if the
 session ends before `temper-tasks` runs, a report is gone and `INDEX.md` is still there. This is the
@@ -304,8 +341,15 @@ Re-read what you wrote and confirm:
 7. Every `HISTORY.md` you wrote has a `Why:` for each `MODIFIED` and `REMOVED` entry.
 8. Every `## Reconciliation` entry of every delta now appears under `Plan/INDEX.md § Pending
    reconciliation`, naming the same criterion. Nothing was dropped.
-9. No `Changes/` folder of this change survives, and `§ Pending changes` no longer lists it.
+9. No `Changes/` folder of this change survives, and `§ Pending changes` no longer lists it. Every
+   entry its `Settles spec debt:` line quoted is gone from `§ Spec debt`.
 10. No criterion the delta did not name was altered.
+11. `Plan/CHANGELOG.md` holds exactly one line for this change — present, and not duplicated by a
+    retry.
+12. If the change added or removed a story, or removed a Feature: the PRD delta was part of the
+    change and PRD §4 now reflects it — the capability is there for every story that now exists,
+    and gone for every story that no longer does. A change that moved the specification without
+    moving the PRD was proposed invalid; stop and report it rather than papering over it.
 
 If any check fails, fix it before reporting. Never report completion over a specification you know
 is inconsistent.
@@ -329,6 +373,7 @@ Existing data to reconcile:
   [criterion-slug] — [what already exists that violates it]
 
 Rationale recorded in: [N] HISTORY.md
+Change recorded in: Plan/CHANGELOG.md
 Cleaned up: [N] Changes/ folder(s), Plan/INDEX.md § Pending changes
 
 Next:
@@ -380,5 +425,6 @@ that the `Changes/` folders were kept so the application can be retried. **Never
 - **ALWAYS write the `do not read unless asked` warning on the `**History:**` reference line.**
 - **NEVER delete code, and never resolve an `obsolete` task** — surface it to the user.
 - **ALWAYS copy `## Reconciliation` into `Plan/INDEX.md § Pending reconciliation` before deleting any `Changes/` folder** — the delta is its only other copy, and it cannot be re-derived from the specification.
+- **ALWAYS record the change as one line in `Plan/CHANGELOG.md` before deleting any `Changes/` folder** — after cleanup it is the only global record that the change happened. Never a second line for the same change, and never rationale in it.
 - **ALWAYS delete `Changes/` last**, and never on a failed run.
 - **ALWAYS self-verify (Phase G) before reporting.**

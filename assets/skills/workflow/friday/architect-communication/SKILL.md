@@ -39,6 +39,32 @@ Task: Analyze the requirements. Propose a technical architecture that supports t
 Format: Produce your standard architectural proposal output.
 ```
 
+### Exploration Turn
+
+For exploration — the user wants to think through a technical topic without artifacts or
+decisions — the first turn states the mode and passes the topic verbatim:
+
+```text
+Mode: Exploration
+Context: The user wants to think through: [raw user request].
+Task: Explore it with them — options, trade-offs, risks, questions back. No proposal, no
+documents, no decisions.
+```
+
+Subsequent turns pass the user's reply exactly as received, nothing added. When the user signals
+they are done, pass that too — the architect closes with its summary.
+
+Exploration rules for FRIDAY:
+
+- **Relay turns verbatim in both directions.** No question reduction, no decision buckets —
+  there are no decisions.
+- **Nothing from an exploration is approved context.** Never cite it in a later delegation, a
+  plan, or state. If the closing summary recommends formal work and the user wants it, that is a
+  new delegation through its normal gate, starting fresh.
+- **Exploration has no prerequisites.** It may run before analyst Phase 3, on a greenfield idea,
+  or with no PRD — the phase gates apply to architecture work, and this is not architecture work.
+- The cycle ends at the architect's closing summary — present it as-is and clear the cycle.
+
 ### Change-Request Turn
 
 Template:
@@ -63,12 +89,14 @@ The architect loop covers clarification, proposal, confirmation, document select
 
 Stages:
 
-- `mode-clarification`: determine whether the architect is designing architecture or solving a technical problem.
+- `mode-clarification`: determine whether the architect is designing architecture, solving a technical problem, or exploring without stakes.
 - `context-clarification`: gather missing technical context needed to make a valid recommendation.
 - `preference-clarification`: ask for user preferences only where they affect architectural choices; `no preference` is valid.
 - `problem-clarification`: narrow a technical problem before solution proposals.
 - `proposal-confirmation`: ask the user to approve the proposal or request changes.
 - `document-selection`: ask which offered documents to generate when the architect offers optional documents.
+- `exploration-turn`: an exploration conversation is open; waiting for the user's next thought
+  or their signal to close.
 - `manual-review`: fallback when FRIDAY cannot safely reduce the architect report.
 - `none`: no active architect wait remains.
 
@@ -78,7 +106,9 @@ Stage-to-report expectations:
 - Context, preference, or problem clarification normally follows a clarification request, domain analysis, or problem analysis.
 - Proposal confirmation follows an architectural proposal, architectural plan, or updated proposal.
 - Document selection follows a document offer.
-- Completion follows a completion report and clears the active cycle.
+- An exploration turn follows plain conversational output — present it as-is.
+- Completion follows a completion report — or, for exploration, the closing summary — and clears
+  the active cycle.
 
 ## Question Reduction Rules
 
@@ -124,7 +154,7 @@ Use parse fallback when the report contains multiple unresolved decision paths, 
 When `active_cycle.agent` is `temper-architect`, persist:
 
 - `cycle_type: "architect-loop"`.
-- `mode: "architectural-design" | "problem-solving"`.
+- `mode: "architectural-design" | "problem-solving" | "exploration"`.
 - `waiting_for`.
 - `last_report_type`.
 - `question_origin: "architect"`.
@@ -141,6 +171,8 @@ Resume rules:
 - For `context-clarification`, ask only for the missing technical context item requested by the architect.
 - For `preference-clarification`, ask only for the blocking bucket or buckets and make `no preference` explicit.
 - For `problem-clarification`, ask only for the missing problem detail requested by the architect.
+- For `exploration-turn`, present the architect's turn as-is and pass the user's reply back
+  verbatim — no reduction, no question tool.
 - For `proposal-confirmation`, phrase the minimal prompt in decision buckets when relevant.
 - For `document-selection`, ask only which offered documents to generate and preserve the user's selection exactly.
 - For `manual-review`, remind the user with `pending_interaction.resume_hint` and wait for the user's direct reply or rerun decision.

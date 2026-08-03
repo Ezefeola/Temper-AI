@@ -40,8 +40,11 @@ Read the state only for what the INDEX does not know:
 | Question | Read from |
 |---|---|
 | How many tasks, in what status, for which work item | `Plan/INDEX.md § Task Index` |
+| How much of a story the user has approved | The scenario checkboxes in its `STORY.md` — `[x]` means the user approved every task declaring that criterion. Open a story file only when the question targets that story |
 | What specification changes are approved and not yet applied | `Plan/INDEX.md § Pending changes` |
+| What specification changes were already applied, and when | `Plan/CHANGELOG.md` — one line per applied change, newest first. Open it only when the question is about past changes |
 | What reconciliation work is waiting to become a task | `Plan/INDEX.md § Pending reconciliation` |
+| What behaviour changed outside the spec and awaits reconciliation | `Plan/INDEX.md § Spec debt` |
 | Which specialist cycle is open and what it is waiting for | `active_cycle` in the state |
 | Why the work is blocked | `block_reason` in the state |
 | What the next session should do | `next_action` in the state |
@@ -84,6 +87,8 @@ its own:
   applied.
 - Entries in `§ Pending reconciliation` — work on existing data waiting to become
   a task.
+- Entries in `§ Spec debt` — behaviour a direct action changed outside the
+  specification, waiting for the analyst to reconcile.
 - Tasks marked `stale` or `obsolete` — a specification change invalidated them.
 - `block_reason` in the state, if set.
 
