@@ -85,11 +85,21 @@ across the whole workflow, so nobody has to learn two.
 ⚠️ Conflicts requiring resolution ([N]):
   - [description of the contradiction and its impact]
 
+🔀 Routes to Phase 4 — already built, not changeable here ([N]):
+  - [capability] — [Feature or story that materializes it] · [modified | removed]
+
 → Awaiting orchestrator confirmation to proceed.
 ```
 
 **`Was:` and `Why:` are required on every MODIFIED and REMOVED item**, exactly as in a `DELTA.md`.
 Without them the report says the PRD changed and loses the only thing worth keeping — the reason.
+
+**The routing block is not optional when it has entries, and its items are not part of what this
+phase will do.** A capability a Feature already owns or a story already delivers cannot move through
+a PRD regeneration: §4 would change while the specification, its tasks and its code stayed exactly
+as they were, with nothing anywhere to signal it. Those items go to Phase 4, which moves the
+specification and the tasks together. Omit the block when nothing routes; if **everything** routes,
+say so and stop — Phase 1 has nothing to do.
 
 > If no PRD exists, skip this report and go directly to the Gap Report.
 
@@ -290,15 +300,24 @@ Summary:
 
 Output:
   Docs/Functional-Analysis/PRD.md — version [YYYYMMDD-HHMM] — sections 10/10 complete
+  Docs/Functional-Analysis/HISTORY.md — [N] entries added (omit when the PRD was new)
 
 ⚠️ Scope rule: Only the capabilities in Section 4 of the PRD will be implemented.
    Anything not listed is OUT OF SCOPE for this version.
+
+🔀 Still to route — Phase 4, not covered by this run ([N]):
+  - [capability] — [Feature or story that materializes it] · [modified | removed]
 
 → Awaiting user approval for PRD.
 → After PRD approval, Phase 2 (Feature decomposition) will be invoked with clean context.
 ```
 
 Do not emit this completion report if any materially relevant functional ambiguity remains unresolved.
+
+**Repeat the Phase 1.2 routing block here, verbatim, whenever it had entries.** The delta analysis
+that produced it was several turns and possibly several sessions ago, and it is the only place those
+items were ever written down. A change the user asked for and nobody carried forward is
+indistinguishable from a change nobody asked for. Omit the block when nothing routed.
 
 ---
 

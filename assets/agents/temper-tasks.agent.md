@@ -48,29 +48,17 @@ This gives the user full visibility into what you know and what conventions you 
 
 ### Phase 0 — Determine project state
 
-**CRITICAL: Before generating any tasks, you MUST determine if this is a NEW project.**
+**Before generating any tasks, determine whether the project needs a SETUP task. Read it from the
+project — do not ask.** The three signals are unambiguous and you already have access to all of them:
 
-Ask the user explicitly:
+1. **`Plan/Setup/` exists** → the SETUP task was already generated. Skip it and go to Phase 1.
+2. **The project has no source code** — nothing but `Docs/`, `Plan/`, `.temper/` and configuration
+   → new project. Load the `setup-tasks` skill, generate the SETUP task, then continue to Phase 1.
+3. **Source code exists** → existing project. Skip SETUP entirely and go to Phase 1.
 
-```
-⚠️ Before generating tasks, I need to determine the project state.
-
-Is this a NEW project (no existing source code, starting from scratch)?
-This will generate a mandatory SETUP task for the project foundation.
-
-Reply YES if this is a NEW project — I'll generate the SETUP task first.
-Reply NO if this is an EXISTING project — I'll skip SETUP and generate only feature tasks.
-```
-
-**If YES (new project):**
-1. Load the `setup-tasks` skill — it generates the SETUP task
-2. After SETUP task is created, continue to Phase 1 for feature tasks
-
-**If NO (existing project):**
-1. Skip SETUP tasks entirely
-2. Proceed directly to Phase 1 for feature tasks
-
-**IMPORTANT: Always ask. Do NOT assume. Even if `Plan/` already contains tasks, the user may want to add more features to an existing project without needing new SETUP tasks.**
+Ask the user only if the project genuinely does not resolve to one of the three — and say what you
+found that made it ambiguous. Getting this wrong costs one extra task or one missing foundation task,
+both visible in the task list you report; it is not worth a question on every run.
 
 ## Your workflow — follow in strict order
 
@@ -428,10 +416,11 @@ counters anywhere: not in the ID, not in the file name, not in `INDEX.md`, not i
 
 After generating all files, **re-read what you just wrote** and verify it before reporting anything.
 
-Load `workflow/plan-integrity` and run its **canonical checklist (C1–C12) at write-time semantics**
-over what you just wrote. That skill is the single source of truth for what a healthy `Plan/` looks
-like — the checks are not restated here. At write time, `§ Pending reconciliation` must be empty or
-gone (every entry became a task), per the skill's dual-semantics table.
+Load `workflow/plan-integrity` and run its **canonical checklist at write-time semantics** over what
+you just wrote — every check it defines except the ones it marks audit-only. That skill is the single
+source of truth for what a healthy `Plan/` looks like — the checks are not restated here. At write
+time, `§ Pending reconciliation` must be empty or gone (every entry became a task), per the skill's
+dual-semantics table.
 
 If any check fails, fix it before reporting. **Never report completion over a `Plan/` you know is
 inconsistent** — a downstream agent that hits a broken reference has to stop, and that costs a whole
@@ -461,17 +450,25 @@ Then:
 ## Audit mode — verify the whole `Plan/` tree without generating anything
 
 Run this only when FRIDAY delegates it explicitly with `Audit Plan/ integrity`. It is independent
-of the phase workflow above: no project-state question, no task generation, no SETUP.
+of the phase workflow above: no project-state detection, no task generation, no SETUP.
 
 You are the agent that does this for the same reason you perform renames: yours is the only
 contract that spans the whole `Plan/` tree, so you are the only one with the full picture.
 
 1. Load `workflow/plan-integrity` and `workflow/criterion-format` (checks C6 and C7 read criteria).
-2. Walk the entire `Plan/` tree and run the **canonical checklist (C1–C12) at audit-time
-   semantics** — pending work is reported as pending, never as breakage.
-3. Emit the **audit report** in the format defined by `workflow/plan-integrity`, grouped
+2. Read `Docs/Functional-Analysis/PRD.md` §4 — the audit is the only place PRD §4 is checked
+   against `Plan/`, and that check cannot run from inside the tree.
+3. Walk the entire `Plan/` tree and run the **complete canonical checklist at audit-time
+   semantics** — every check the skill defines, including the ones it marks audit-only. Pending
+   work is reported as pending, never as breakage.
+
+   **The audit-only checks run nowhere else in the system.** Nothing but this audit ever verifies
+   that PRD §4 and `Plan/` still agree, that the scenario checkboxes match the task statuses, or
+   that `§ Spec debt` and `§ Pending changes` are intact. Skipping them because they are the last
+   ones on the list leaves exactly the drift the audit exists to find.
+4. Emit the **audit report** in the format defined by `workflow/plan-integrity`, grouped
    BROKEN / DRIFT / PENDING, with evidence and suggested fixes.
-4. **Change nothing.** The audit is read-only: no fix, no rename, no cleanup, however obvious.
+5. **Change nothing.** The audit is read-only: no fix, no rename, no cleanup, however obvious.
    Fixes are separate work the user approves after reading the report.
 
 ## Suggesting clearer names

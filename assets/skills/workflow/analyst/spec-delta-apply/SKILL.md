@@ -381,6 +381,8 @@ Next:
 • [N] reconciliation entries need tasks → temper-tasks
 • [N] stale tasks need reimplementation
 • [N] obsolete tasks need a decision: remove the implementation, or keep it?
+• PRD §4 moved — the documents derived from it are now behind → temper-architect (Document Update)
+  (omit this line when the change carried no PRD delta)
 ```
 
 Omit any `Next:` line that has no items. The `obsolete` line is a question for the user — never
@@ -426,5 +428,6 @@ that the `Changes/` folders were kept so the application can be retried. **Never
 - **NEVER delete code, and never resolve an `obsolete` task** — surface it to the user.
 - **ALWAYS copy `## Reconciliation` into `Plan/INDEX.md § Pending reconciliation` before deleting any `Changes/` folder** — the delta is its only other copy, and it cannot be re-derived from the specification.
 - **ALWAYS record the change as one line in `Plan/CHANGELOG.md` before deleting any `Changes/` folder** — after cleanup it is the only global record that the change happened. Never a second line for the same change, and never rationale in it.
+- **ALWAYS say in the completion report when the change moved PRD §4** — the documents derived from the PRD are behind as of that moment, and the report is where the user learns it. Never open one of those documents and never judge whether it really moved: that reading belongs to the architect, in its Document Update mode.
 - **ALWAYS delete `Changes/` last**, and never on a failed run.
 - **ALWAYS self-verify (Phase G) before reporting.**

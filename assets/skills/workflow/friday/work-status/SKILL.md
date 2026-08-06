@@ -45,6 +45,7 @@ Read the state only for what the INDEX does not know:
 | What specification changes were already applied, and when | `Plan/CHANGELOG.md` — one line per applied change, newest first. Open it only when the question is about past changes |
 | What reconciliation work is waiting to become a task | `Plan/INDEX.md § Pending reconciliation` |
 | What behaviour changed outside the spec and awaits reconciliation | `Plan/INDEX.md § Spec debt` |
+| Whether the documents derived from the PRD are behind it | The `**Generated from PRD:**` line of each one against the newest entry of `Docs/Functional-Analysis/HISTORY.md`. Only when the question asks about documentation |
 | Which specialist cycle is open and what it is waiting for | `active_cycle` in the state |
 | Why the work is blocked | `block_reason` in the state |
 | What the next session should do | `next_action` in the state |
@@ -89,6 +90,10 @@ its own:
   a task.
 - Entries in `§ Spec debt` — behaviour a direct action changed outside the
   specification, waiting for the analyst to reconcile.
+- Documents derived from the PRD whose `**Generated from PRD:**` line is older than
+  the newest PRD change — the architect's Document Update mode reconciles them.
+  Surface this only when the user asked about documentation: it is not work that
+  blocks anything, and the state is derived on the spot, never tracked.
 - Tasks marked `stale` or `obsolete` — a specification change invalidated them.
 - `block_reason` in the state, if set.
 

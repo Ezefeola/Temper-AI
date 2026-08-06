@@ -104,7 +104,7 @@ batch cycle, and what FRIDAY may and may not write.
 Loop:
 
 ```text
-analyst writes gaps to the elicitation log -> FRIDAY reads the log -> asks a batch of up to 5 open items -> transcribes the answers into the log -> repeat until zero open items -> tell the analyst the log is fully answered -> analyst resolution status/new round -> repeat until zero blocking gaps
+analyst writes gaps to the elicitation log -> FRIDAY reads the log -> asks the next batch of open items -> transcribes the answers into the log -> repeat until zero open items -> tell the analyst the log is fully answered -> analyst resolution status/new round -> repeat until zero blocking gaps
 ```
 
 The questions live in `Docs/Functional-Analysis/elicitation.md`, written by the analyst. FRIDAY reads
@@ -114,7 +114,7 @@ When the analyst reports that it wrote gaps to the log, FRIDAY must:
 
 - Present the analyst's report as normal text.
 - Read the log file and take the items whose status is `open`.
-- Ask a batch of **up to 5** open items, using the CLI's question tool.
+- Ask the next batch of open items, using the CLI's question tool. `elicitation-log` defines the batch size.
 - Transcribe every answer of the batch into its `**Answer:**` field, verbatim, and flip the item to
   `answered`, before asking the next batch.
 - Persist only `phase`, `cycle_type`, `waiting_for`, and the log file path.
@@ -143,6 +143,12 @@ When the analyst emits a Feature Map proposal, FRIDAY must:
 
 Exit condition: Phase 2 ends only when the user approves the Feature Map and the analyst emits its Phase 2 completion report (the `Plan/Features/` scaffold is generated).
 
+**The Phase 2 completion report is not a second approval gate.** The scaffold is the mechanical
+consequence of the Feature Map the user just approved — nothing in it is new to them. Present it and
+ask only for authorization to continue to Phase 3, per post-execution Step D. Phase 1 and Phase 3 are
+the opposite case: the PRD and the stories are written **after** their loop closes, so the user has
+not seen them, and their acceptance is part of the same single question.
+
 ## Phase 3 Ambiguity-Resolution Contract
 
 **Load `elicitation-log` before running this loop.** Phase 3 uses the same batch cycle as Phase 1;
@@ -151,7 +157,7 @@ only the file and the item prefix differ.
 Loop:
 
 ```text
-analyst writes ambiguities to the story's log -> FRIDAY reads the log -> asks a batch of up to 5 open items -> transcribes the answers into the log -> repeat until zero open items -> tell the analyst the log is fully answered -> analyst ambiguity resolution status/new round -> repeat until zero blocking ambiguities
+analyst writes ambiguities to the story's log -> FRIDAY reads the log -> asks the next batch of open items -> transcribes the answers into the log -> repeat until zero open items -> tell the analyst the log is fully answered -> analyst ambiguity resolution status/new round -> repeat until zero blocking ambiguities
 ```
 
 The questions live in `AMBIGUITIES.md` next to the story's `STORY.md`, written by the analyst.
@@ -160,7 +166,7 @@ When the analyst reports that it wrote ambiguities to the log, FRIDAY must:
 
 - Present the analyst's report as normal text.
 - Read that story's log file and take the items whose status is `open`.
-- Ask a batch of **up to 5** open items, using the CLI's question tool.
+- Ask the next batch of open items, using the CLI's question tool. `elicitation-log` defines the batch size.
 - Transcribe every answer of the batch into its `**Answer:**` field, verbatim, and flip the item to
   `answered`, before asking the next batch.
 - Persist only `phase`, `cycle_type`, `waiting_for`, and the log file path.
@@ -188,10 +194,13 @@ Boundaries and neighbouring cases:
 |---|---|
 | A new capability (user story) in a Feature that exists | **Phase 4** — the change adds the story and its PRD §4 capability in one gated delta. Never Phase 3: spec generation is for building under an approved PRD scope, and this capability is not in it yet |
 | A bug: the code does not do what the specification already says | Not the analyst. Ask the user whether to track it or fix it directly — `workflow/friday/implementation-delegation` |
+| A "bug" whose behaviour no criterion covers | **Phase 4.** It is not a bug, it is behaviour nobody specified. The triage in `workflow/friday/implementation-delegation` puts this question before the fork precisely so it lands here instead of becoming a fix with no criterion behind it |
 | A refactor: code quality or performance, with no change in behaviour | Not the analyst. Same question — `workflow/friday/implementation-delegation` |
 | A whole new Feature area on an approved PRD | **Phase 1.2 first** — the PRD delta, with elicitation for the new area. Only after the updated PRD is approved, Phase 2 decomposes the new area incrementally, then Phase 3 writes its stories. Never straight to Phase 2: it partitions PRD §4, and the area is not there yet |
 
 The analyst applies its own detection rule when it starts, so a wrong call is recoverable. If the analyst reports that the request is generation rather than change, re-delegate to the phase it names instead of arguing the point. If FRIDAY genuinely cannot tell whether the specification already covers the request, delegate Phase 4 — the analyst reads the specification and FRIDAY does not.
+
+**The reverse case has one extra step.** A Phase 1.2 delta analysis can report a `🔀 Routes to Phase 4` block: capabilities the user asked to change that `Plan/` already materializes, which a PRD regeneration cannot touch. Those items are **not** part of the Phase 1 run, and the analyst repeats them in its Phase 1 completion report for exactly that reason. When the Phase 1 cycle closes, name them in the Step D question as work still pending, so the user chooses when the Phase 4 change runs. If the analyst reports that *everything* routed, Phase 1 has nothing to do — go straight to proposing Phase 4. Never let the block close with the PRD approval and disappear.
 
 ## Phase 4 Change-Proposal Contract
 
@@ -264,6 +273,7 @@ The analyst's completion report names what changed. FRIDAY routes each consequen
 | Existing data to reconcile | Propose `temper-tasks` — the entry is parked in `Plan/INDEX.md` and becomes a task there |
 | Tasks now `stale` | Propose reimplementation — `workflow/friday/implementation-delegation` |
 | Tasks now `obsolete` | Surface to the user as a decision. Never delegate them and never delegate deleting code |
+| PRD §4 moved (the change carried a PRD delta) | The documents derived from the PRD are now behind it. Name that as available next work — `temper-architect` in Document Update mode, which reads the PRD history and decides for itself which of its documents actually moved. Never a gate, and never a document FRIDAY picks |
 
 **Reconciliation is not optional follow-up.** It is work the user approved at the same gate as the
 change itself: data that already exists and now contradicts the specification. A change reported as
@@ -291,10 +301,10 @@ Use parse fallback when item IDs are missing, multiple questions are fused into 
 
 When `status` is `awaiting-agent-cycle`, combine `phase` and `waiting_for`:
 
-- `phase-1-prd` plus `gap-answer`: read the elicitation log and ask the next batch of up to 5 `open` items.
+- `phase-1-prd` plus `gap-answer`: read the elicitation log and ask the next batch of `open` items.
 - `phase-1-prd` plus `gap-batch-send`: tell `temper-analyst` the log is fully answered, naming the path, before asking anything else.
 - `phase-2-features` plus `feature-map-approval`: present the saved Feature Map as plain text and pass the user's approve/adjust reply back verbatim.
-- `phase-3-specs` plus `ambiguity-answer`: read that story's log and ask the next batch of up to 5 `open` items.
+- `phase-3-specs` plus `ambiguity-answer`: read that story's log and ask the next batch of `open` items.
 - `phase-3-specs` plus `ambiguity-batch-send`: tell `temper-analyst` the story's log is fully answered, naming the path, before asking anything else.
 - `phase-4-change-proposal` plus `change-approval`: present the saved change proposal as plain text and pass the user's approve/adjust reply back verbatim.
 - `phase-5-change-application` plus `change-application`: delegate the application to `temper-analyst` immediately, before asking the user anything.
@@ -312,12 +322,12 @@ If validation fails, do not guess. Use parse fallback or ask for one repair/rese
 
 ## Batch Rules
 
-Load `elicitation-log` for the full cycle. In FRIDAY's terms:
+**`elicitation-log` owns the batch cycle** — how many items a batch holds, that the batch is the unit
+of writing, and what happens to a partial answer. Load it and follow it. Do not restate its numbers
+here: a batch size written in two places is a batch size that can disagree with itself.
 
-- Ask up to 5 `open` items per batch, in file order.
-- **The batch is the unit of writing, not the tool call.** If the CLI's question tool accepts fewer than 5 per call, make as many calls as the batch needs and write once the batch is complete.
-- Transcribe every answer of the batch into the log — verbatim, under its own item — before asking the next batch. Nothing carries across batches in context.
-- If the user answers only part of a batch, write what they answered and re-ask the rest in the next batch.
+What is FRIDAY's and lives only here:
+
 - Set `waiting_for` to `gap-batch-send` or `ambiguity-batch-send` only when zero `open` items remain in the log.
 - If the user changes a prior answer, replace only that item's `**Answer:**` and keep item IDs and every other field intact.
 - **If state and the log disagree, the log wins.** It is written the moment the user answers; state is written after.

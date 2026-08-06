@@ -5,6 +5,8 @@ description: >
   an approved PRD and its Feature Map into structured user stories built from named criteria,
   each carrying its rule and its Happy/Edge/Error scenarios. Loaded by temper-analyst during Phase 3 (Spec
   generation), after Feature decomposition (Phase 2). User stories are grouped under Features.
+  Runs incrementally when stories already exist: it writes only the capabilities no story delivers
+  yet, and never touches one that does.
   Teaches how to write implementation-agnostic specifications — no technical details.
 ---
 
@@ -63,9 +65,12 @@ Do not emit a separate startup report from this skill.
    approved Features (functional modules) and which PRD §4 capabilities each one owns. Every user
    story you write belongs to exactly one Feature. This read is also how you collect the IDs already
    in use, which you need to guarantee slug uniqueness (Phase 2).
-3. Analyze the project summary, functional scope, business rules, status workflows,
+3. Check whether any `STORY.md` already exists under `Plan/Features/`. If one does, this run is
+   **incremental** — see below. If none does, this is the initial spec pass and the rest of the
+   workflow applies as written.
+4. Analyze the project summary, functional scope, business rules, status workflows,
    and external integrations.
-3. Check Section 9 (Open Questions) — if any items are marked `[BLOCKING RISK]`,
+5. Check Section 9 (Open Questions) — if any items are marked `[BLOCKING RISK]`,
    surface them immediately and stop:
 
 ```
@@ -78,12 +83,12 @@ The following open questions must be resolved before specifications can be writt
 Please resolve these before proceeding.
 ```
 
-4. If anything in the PRD scope is ambiguous, stop and emit the Phase 3 ambiguity
+6. If anything in the PRD scope is ambiguous, stop and emit the Phase 3 ambiguity
    stop report before proceeding. Do NOT assume. Do NOT infer scope that is not
    explicitly stated.
-5. Any ambiguity that still affects behavior, scope, rules, actors, workflows,
+7. Any ambiguity that still affects behavior, scope, rules, actors, workflows,
    or acceptance criteria is BLOCKING and must be resolved before spec generation continues.
-6. If the user's answer is partial, conditional, or still leaves multiple functional
+8. If the user's answer is partial, conditional, or still leaves multiple functional
    interpretations, ask follow-up ambiguity questions until the story can be written
    without guessing.
 
@@ -96,14 +101,36 @@ The orchestrator reads the questions from that file and transcribes the answers 
 hand them to you: it tells you the log is fully answered, and you read the `answered` items. An
 ambiguity that is not in the log will never be asked, and the log survives the story it produced.
 
+#### Incremental mode — user stories already exist
+
+This happens when a new Feature area entered through a Phase 1.2 PRD update and an incremental
+Phase 2 decomposed it. The stories already on disk are approved work, very likely with tasks built
+from them and code behind those tasks. This run writes only the stories that do not exist yet.
+
+- **Scope = only the PRD §4 capabilities no existing user story delivers.** Each `FEATURE.md` lists
+  the §4 capabilities its Feature owns, and each story under it delivers one of them: read the
+  stories already on disk and mark those capabilities covered. What is left of §4 is your input.
+  If nothing is uncovered, stop and report — there is nothing to generate.
+- **Never rewrite, re-criterion, or re-title a `STORY.md` that exists.** Changing a story that
+  already exists is Phase 4 territory, always. A rewrite here destroys the record of what changed
+  and silently invalidates every task built from it — and unlike a delta, nothing marks those tasks
+  `stale`, so every implementation agent keeps building against a story nobody knows moved.
+- Phase 5 of this skill **appends**: new story folders, new rows under `## User-Stories` in
+  `Plan/INDEX.md`, new rows in the owning `FEATURE.md` table, and that Feature's updated story
+  count. Nothing else in `INDEX.md` is touched — see 5.1.
+- The Phase 6 self-verification applies to what you added, plus check 5 (global slug uniqueness)
+  against the whole tree as always.
+
 ---
 
 ### Phase 2 — Identify user stories
 
 **CRITICAL: You MUST respect the Functional Scope from PRD §4 exactly.**
 
-1. Read PRD §4 Functional Scope.
-2. For each capability listed under "Users should be able to", create ONE user story.
+1. Read PRD §4 Functional Scope. **On an incremental run, your input is not all of §4** — it is the
+   uncovered capabilities you resolved in Phase 1. A capability that already has a story is out of
+   scope for this run, whatever the request said.
+2. For each capability in scope, create ONE user story.
 3. **Assign each user story to the Feature that owns its capability** — read each `FEATURE.md` to
    find which module owns the capability. Every story belongs to exactly one Feature.
 4. **DO NOT create** user stories for anything not listed — if it's not in scope, it's OUT OF SCOPE.
@@ -243,6 +270,18 @@ update the story tables. Do NOT recreate the Feature folders or FEATURE.md files
 Fill the `## User-Stories` section, grouped by Feature. Preserve the `## Features` table created in
 Phase 2, updating each Feature's story count. Update the header line to record the Phase 3 pass.
 
+**You own three things in this file and nothing else:** the `## User-Stories` section, the
+`Story count` column of `## Features`, and the header line. **Never rewrite `Plan/INDEX.md` from the
+template below — edit the sections you own, in place.**
+
+`Plan/INDEX.md` is a live file with several writers. `## Task Index` belongs to `temper-tasks`,
+`## Pending changes` and `## Pending reconciliation` to the change skills, `## Spec debt` to the
+orchestrator, `## Bugs` and `## Refactors` to `temper-tasks`. On the initial pass none of them
+exists yet and regenerating the file is harmless. On an incremental run it would delete every task
+status in the project, the registry of changes in flight, and the reconciliation and debt entries —
+all at once, with nothing left to report that it happened. The template shows what the file looks
+like after the initial pass, not a file to write over an existing one.
+
 ```markdown
 # Plan Index
 
@@ -379,6 +418,11 @@ Before emitting the report, re-read what you just wrote and confirm:
 7. No criterion slug is repeated **within the same story** (across stories is allowed — see
    `workflow/criterion-format`).
 8. No story contains a `Business Rules`, `Edge Cases` or `Error Cases` section.
+9. Every section of `Plan/INDEX.md` you do not own reads exactly as it did before this run —
+   `## Task Index`, `## Pending changes`, `## Pending reconciliation`, `## Spec debt`, `## Bugs`,
+   `## Refactors`. A section that existed and is now gone means you rewrote the file.
+10. On an incremental run: every `STORY.md` that existed before this run is untouched, and every
+    story you wrote delivers a §4 capability no other story delivers.
 
 If any check fails, fix it before reporting. Never report completion over a `Plan/` you know
 is inconsistent.
@@ -388,6 +432,7 @@ is inconsistent.
 
 Summary:
 • User stories: [N] created across [M] Features
+• Stories already on disk: [N] — untouched (omit this line on the initial pass)
 • Priority breakdown: [N] High | [N] Medium | [N] Low
 • Criteria documented: [N] total
 • Files generated: [N] STORY.md under Plan/Features/[feature-slug]/User-Stories/ + updated Plan/INDEX.md and FEATURE.md tables
@@ -420,4 +465,10 @@ Summary:
   numeric suffix — a collision means the name is too vague, so make it more precise
 - **ALWAYS read the IDs already present in `Plan/INDEX.md` before naming a story**, so every new
   slug is globally unique across the whole `Plan/` tree
+- **NEVER touch a `STORY.md` that already exists** — a story changes through Phase 4, never through
+  a second spec pass. Nothing here marks the tasks built from it `stale`
+- **NEVER write a story for a §4 capability another story already delivers** — on an incremental run
+  the scope is the uncovered capabilities, not all of §4
+- **NEVER rewrite `Plan/INDEX.md` from the template** — you own `## User-Stories`, the `Story count`
+  column and the header line; every other section has another writer and is left exactly as it is
 - **ALWAYS self-verify (Phase 6) before reporting completion**

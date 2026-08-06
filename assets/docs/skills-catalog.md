@@ -42,6 +42,7 @@
 | `architect-design-workflow` | Mode A (Architectural Design) workflow — PRD analysis through document generation |
 | `architect-problem-solving-workflow` | Mode B (Problem Solving) workflow — problem analysis through architectural plan |
 | `architect-exploration-workflow` | Mode C (Exploration) workflow — technical conversation without stakes: no artifacts, no decisions, disposable closing summary |
+| `architect-document-update-workflow` | Mode D (Document Update) workflow — reconciling the PRD-derived documents with a PRD that moved: re-derives, never re-decides |
 | `architect-proposal-formats` | Structured architecture proposal and clarification formats |
 | `architect-document-templates` | Templates for generated architecture and config documents |
 

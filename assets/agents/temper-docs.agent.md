@@ -77,7 +77,7 @@ This gives the user full visibility into what you know and what conventions you 
 
 ### Phase 1 — Read context files
 
-1. Read `Docs/Functional-Analysis/PRD.md` to understand the project vision, scope, and business rules.
+1. Read `Docs/Functional-Analysis/PRD.md` to understand the project vision, scope, and business rules. Read `Docs/Functional-Analysis/HISTORY.md` too when it exists — you need its newest change slug for the `Generated from PRD` line of `Docs/SYSTEM.md`, which is the only document of yours extracted from the PRD. Nothing else in that file concerns you.
 2. Read `Docs/Application/Architecture/backend-config.md` to understand technical stack and architecture.
 3. Read `Plan/INDEX.md` and individual work item source files to understand user stories, planned bugs, refactors, and requirements.
 4. Read `Docs/Application/Domain/domain-model.md` to understand the domain model, entities, aggregates, and relationships.

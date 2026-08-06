@@ -65,6 +65,33 @@ Exploration rules for FRIDAY:
   or with no PRD — the phase gates apply to architecture work, and this is not architecture work.
 - The cycle ends at the architect's closing summary — present it as-is and clear the cycle.
 
+### Document Update Turn
+
+When the PRD has moved and the documents extracted from it are behind, the first turn states the
+mode and nothing else:
+
+```text
+Mode: Document Update
+Context: The PRD changed. The documents generated from it may be behind.
+Task: Reconcile them — decide which of your documents the change actually moved, update those,
+and leave the rest.
+```
+
+FRIDAY names no document and describes no change. **The architect reads the PRD history and decides
+for itself which of its documents moved** — that judgment is the entire point of the mode, and a
+FRIDAY that pre-selects documents is making it on behalf of the only agent that can read both sides.
+
+Rules for FRIDAY:
+
+- Present the update plan as plain text and pass the user's confirm/adjust reply back verbatim, like
+  any proposal loop. `waiting_for: "update-plan-confirmation"`.
+- **Never turn it into a gate.** Documents being behind blocks nothing: no implementation agent
+  reads them as a contract. Offer it whenever the analyst reports that the PRD moved — a Phase 5
+  change carrying a PRD delta, or a Phase 1.2 regeneration — and accept "later" as a complete answer
+  without re-offering. Skip the offer entirely when none of those documents exists.
+- If the architect reports that a change needs a decision nobody made, that is Mode A work — propose
+  it as a separate delegation with its own approval. Never re-delegate it as an update.
+
 ### Change-Request Turn
 
 Template:
@@ -89,7 +116,7 @@ The architect loop covers clarification, proposal, confirmation, document select
 
 Stages:
 
-- `mode-clarification`: determine whether the architect is designing architecture, solving a technical problem, or exploring without stakes.
+- `mode-clarification`: determine whether the architect is designing architecture, solving a technical problem, exploring without stakes, or updating documents whose PRD source moved.
 - `context-clarification`: gather missing technical context needed to make a valid recommendation.
 - `preference-clarification`: ask for user preferences only where they affect architectural choices; `no preference` is valid.
 - `problem-clarification`: narrow a technical problem before solution proposals.
@@ -97,18 +124,25 @@ Stages:
 - `document-selection`: ask which offered documents to generate when the architect offers optional documents.
 - `exploration-turn`: an exploration conversation is open; waiting for the user's next thought
   or their signal to close.
+- `update-plan-confirmation`: ask the user to confirm the document update plan, or to move a
+  document between its two lists.
 - `manual-review`: fallback when FRIDAY cannot safely reduce the architect report.
 - `none`: no active architect wait remains.
 
 Stage-to-report expectations:
 
-- Mode clarification normally follows a mode report.
+- Mode clarification follows a **clarification request** — the architect emits one only when the mode is genuinely ambiguous. A mode report on its own is informational: present it and let the architect continue. Never turn a mode report into a question.
 - Context, preference, or problem clarification normally follows a clarification request, domain analysis, or problem analysis.
 - Proposal confirmation follows an architectural proposal, architectural plan, or updated proposal.
 - Document selection follows a document offer.
 - An exploration turn follows plain conversational output — present it as-is.
 - Completion follows a completion report — or, for exploration, the closing summary — and clears
   the active cycle.
+
+**The completion report is not a second approval gate.** What the architect delivers is what the user
+already approved inside the loop: the confirmed proposal and the documents they selected. Present it
+and ask only for authorization to continue, per post-execution Step D. Re-asking whether the output
+is acceptable asks the user to approve the same thing twice.
 
 ## Question Reduction Rules
 
@@ -154,7 +188,7 @@ Use parse fallback when the report contains multiple unresolved decision paths, 
 When `active_cycle.agent` is `temper-architect`, persist:
 
 - `cycle_type: "architect-loop"`.
-- `mode: "architectural-design" | "problem-solving" | "exploration"`.
+- `mode: "architectural-design" | "problem-solving" | "exploration" | "document-update"`.
 - `waiting_for`.
 - `last_report_type`.
 - `question_origin: "architect"`.

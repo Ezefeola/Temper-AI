@@ -80,7 +80,7 @@ work that implements this criterion.**
 - `- [x]` — the user approved every task that declares this criterion in its `Implements:`.
 
 **FRIDAY is the only agent that writes `[x]`**, at exactly one moment: its post-approval checkpoint
-(Step G), when the user approves the last `pending-review` task declaring the criterion. No other
+(Step F), when the user approves the last `pending-review` task declaring the criterion. No other
 agent ever marks or unmarks a checkbox — not the implementer that built the behaviour, not the
 tester whose tests pass. For everyone else the checkbox state is read-only.
 

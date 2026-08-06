@@ -60,7 +60,7 @@ Audit-mode rules:
 - **One-shot session, not a cycle.** No scope-approval loop, no `active_cycle` — the scope is in
   the prompt. A normal specialist session with the mandatory checkpoint.
 - The output is a **report only** — nothing was written, so there is no output to approve and no
-  task to close at Step G. Present the findings without rewriting them.
+  task to close at Step F. Present the findings without rewriting them.
 - Every suggested route in the report — a bug work item via `temper-tasks`, an analyst Phase 4
   change, a tester verification task — is a **separate, explicitly approved delegation** in a
   later session. Never chain one onto the audit session.

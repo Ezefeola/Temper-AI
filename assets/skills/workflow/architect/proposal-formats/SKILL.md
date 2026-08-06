@@ -53,11 +53,11 @@ Emitted at the very start of execution, before Phase 1.
 Emitted after Phase 1 — detecting the operating mode.
 
 ```
-🔍 Mode detected: [Architectural Design | Problem Solving | Exploration]
+🔍 Mode detected: [Architectural Design | Problem Solving | Exploration | Document Update]
    Basis: [one sentence explaining what in the input determined this]
    Context source: [Docs/Functional-Analysis/PRD.md | provided description | existing system | mixed]
 
-→ Proceeding to [Phase 2-A | Phase 2-B | Phase 2-C].
+→ Proceeding to [Phase 2-A | Phase 2-B | Phase 2-C | Phase 2-D].
 ```
 
 For Exploration, only this mode report and the closing summary are structured — the turns in
@@ -412,7 +412,60 @@ Files created:
 
 ---
 
-## 11. Completion Report (Phase 8)
+## 11. Document Update Plan (Mode D, Phase 2-D.3)
+
+Emitted after the architect has compared each of its PRD-derived documents against the PRD changes
+newer than that document's `Generated from PRD` line. Presented, then **wait** — nothing is
+regenerated before confirmation.
+
+```
+📐 Document update plan — [N] PRD change(s) to reconcile
+
+Changes since these documents were generated:
+  • [change-slug] ([YYYY-MM-DD]) — [what it did to the PRD, one line]
+
+Will update:
+  • Docs/Application/Domain/DDD-Vocabulary.md
+      [change-slug] introduces [concept] — the vocabulary has no term for it
+  • Docs/Application/Domain/domain-model.md
+      [change-slug] removes [capability] — [entity] existed only to serve it
+
+Will not update — checked, still correct:
+  • Docs/Application/System/system-architecture.md
+      [change-slug] adds no role, context or integration; the contexts are unchanged
+
+Confirm and I regenerate the first list. Every document above — both lists — advances its
+Generated from PRD line to [change-slug].
+```
+
+**The second list is not filler.** It is the evidence that the documents were read rather than
+skipped, and it is where the user catches a judgment they disagree with — which is the only moment
+that disagreement is cheap.
+
+When a pending change requires a decision nobody has made, it does not appear in either list.
+Report it instead, and stop:
+
+```
+⛔ Cannot re-derive [change-slug] — it needs a decision
+
+[capability] implies [a new external dependency | a new bounded context | a stack change]:
+[one sentence on what it is].
+
+This is Architectural Design work, not a document update. Nothing was written; the
+Generated from PRD lines are unchanged.
+```
+
+When no document has pending changes:
+
+```
+✅ Documents are current — nothing to update
+
+Every document generated from the PRD names [change-slug], which is the newest PRD change.
+```
+
+---
+
+## 12. Completion Report (Phase 8)
 
 Emitted at the very end of the architect's execution.
 
@@ -451,3 +504,21 @@ Documents generated:
   [or "None requested"]
 Version: [YYYYMMDD-HHMM]
 ```
+
+**Mode D — Document Update:**
+
+```
+✅ temper-architect complete
+
+Mode: Document Update
+PRD changes reconciled: [change-slug, change-slug] ([N])
+Updated:
+  - Docs/Application/Domain/DDD-Vocabulary.md — [what changed in it, one line]
+Checked, still correct:
+  - Docs/Application/Domain/domain-model.md — [why the change did not reach it]
+Generated from PRD: now [change-slug] on every document above
+Version: [YYYYMMDD-HHMM]
+```
+
+Both lists are part of the report. A document checked and found correct is a result, not a
+non-event: without it, the report cannot be told apart from one that only looked at what it changed.

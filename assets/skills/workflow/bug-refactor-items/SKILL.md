@@ -42,6 +42,11 @@ A bug or a refactor can be handled two ways, and **the user chooses**:
 decision goes wrong. The orchestrator names both options and the user picks one; an implementation
 agent only ever enters direct-action mode when the prompt says so explicitly.
 
+**The triage below is asked twice, on purpose.** The orchestrator puts it to the user before the
+fork — the direct path reaches no agent that reads criteria, so it would otherwise never be asked
+there at all. You run it again here against the criteria themselves, and **your answer wins**: the
+user answered from memory of what the product does, you answer from what `Plan/` actually says.
+
 Everything below applies **only after the user chose the work item path**.
 
 ---

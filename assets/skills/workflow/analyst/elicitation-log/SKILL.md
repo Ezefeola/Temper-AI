@@ -103,7 +103,7 @@ reads the file and knows exactly what to process: every `answered` item, and not
 ```text
 analyst writes all open items to the log and reports which file it wrote
    ↓
-orchestrator reads the file  →  asks a batch of up to 5 open items
+orchestrator reads the file  →  asks the next batch of open items
    ↓
 user answers the batch  →  orchestrator transcribes all of them into the file
    ↓
@@ -116,10 +116,11 @@ analyst reads the answers, resolves items, and either continues or opens a new r
 
 ### Batch rules
 
-- **Up to 5 items per batch.** Not one at a time, not the whole report at once.
+- **Up to 10 items per batch.** Not one at a time, not the whole report at once. This is the only
+  place that number lives — every other skill points here for it.
 - **The batch is the unit of writing, not the tool call.** If the CLI's question tool accepts fewer
-  than 5 questions per call, make as many calls as the batch needs and write after the batch is
-  complete. The batch size must not depend on which CLI is running.
+  questions per call than a full batch, make as many calls as the batch needs and write after the
+  batch is complete. The batch size must not depend on which CLI is running.
 - **Write the whole batch before asking the next one.** Nothing carries across batches in context.
 - If the user answers only part of a batch, transcribe what they answered and re-ask the rest in the
   next batch. Do not leave a partial batch unwritten.

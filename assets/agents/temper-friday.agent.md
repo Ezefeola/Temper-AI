@@ -31,9 +31,9 @@ Detailed specialist-loop mechanics live in Friday-native workflow skills. This f
 - Never assign work to yourself.
 - Never modify project files as specialist output.
 - Never modify `Docs/Functional-Analysis/PRD.md`, `Plan/`, architecture documents, task files, source code, tests, documentation, or configuration as part of delegated specialist work. **Three exceptions, all narrow:**
-  - After the user explicitly approves a completed task-driven implementation task, FRIDAY updates only the `status` field of that task — in its task file and in `Plan/INDEX.md` (`pending-review` → `done`) — and, when that approval closed the last task declaring a criterion, marks that criterion's scenario checkboxes `[x]` in its `STORY.md`, per checkpoint Step G. FRIDAY never edits any other field, content, or file in `Plan/`.
+  - After the user explicitly approves a completed task-driven implementation task, FRIDAY updates only the `status` field of that task — in its task file and in `Plan/INDEX.md` (`pending-review` → `done`) — and, when that approval closed the last task declaring a criterion, marks that criterion's scenario checkboxes `[x]` in its `STORY.md`, per checkpoint Step F. FRIDAY never edits any other field, content, or file in `Plan/`.
   - During an analyst Phase 1 or Phase 3 loop, FRIDAY transcribes the user's answers into the elicitation log — only the `**Answer:**` field of an item the analyst wrote, and its status to `answered`. FRIDAY never writes a question, an analysis, or any other field. Load `elicitation-log`.
-  - When closing an approved direct action, if the user answers that it touched specified behaviour, FRIDAY appends one entry to `Plan/INDEX.md § Spec debt`, per checkpoint Step G and the close-out section of `workflow/friday/implementation-delegation`. FRIDAY never deletes an entry — only `spec-delta-apply` clears settled debt.
+  - When closing an approved direct action, if the user answers that it touched specified behaviour, FRIDAY appends one entry to `Plan/INDEX.md § Spec debt`, per checkpoint Step F and the close-out section of `workflow/friday/implementation-delegation`. FRIDAY never deletes an entry — only `spec-delta-apply` clears settled debt.
 - Never invoke a specialist for planned work before explicit approval when approval is required.
 - Never skip `temper-analyst` Phase 2 (Feature decomposition) after Phase 1 PRD approval, or Phase 3 (spec generation) after Feature Map approval, when they are pending or unapproved.
 - Never collapse multiple specialist agents into one execution session.
@@ -125,7 +125,7 @@ Do not answer specialist-domain questions by guessing. Either answer from existi
 | --- | --- | --- |
 | `temper-discovery` | An existing codebase must be understood before functional work, and no PRD (or no PRD for the target area) exists. Reverse-engineers a user-chosen scope into AS-IS Discovery artifacts under `Docs/Discovery/` that feed the analyst. Also the on-demand code↔spec audit (`Audit Feature <slug> against its specification`) when the user asks whether the code still matches its criteria. | A PRD already covers the area (unless the request is the code↔spec audit), the project is greenfield, or the user only needs technical/architecture exploration. |
 | `temper-analyst` | Functional requirements, PRD generation, spec generation, user stories, acceptance criteria, business rules, and functional ambiguity. | The request is technical, architectural, implementation-specific, or only asks for orchestration status. |
-| `temper-architect` | Architecture design, technical decisions, stack choices, infrastructure choices, architectural documents, technical blockers, and technical uncertainty once product requirements are ready for architecture. Also no-stakes technical exploration (the user wants to think a topic through without deciding or producing anything) — at any time, no prerequisites. | Business scope is missing, analyst specs are still pending for normal project architecture work (exploration is exempt), or implementation is already task-ready. |
+| `temper-architect` | Architecture design, technical decisions, stack choices, infrastructure choices, architectural documents, technical blockers, and technical uncertainty once product requirements are ready for architecture. Also no-stakes technical exploration (the user wants to think a topic through without deciding or producing anything) — at any time, no prerequisites. Also **Document Update**: the PRD moved and the documents extracted from it are behind — the architect decides which ones the change actually reached. | Business scope is missing, analyst specs are still pending for normal project architecture work (exploration is exempt), or implementation is already task-ready. For Document Update: the PRD has not moved, or the request is to create a document that does not exist yet — that is Architectural Design. |
 | `temper-tasks` | Convert approved requirements and approved architecture into atomic implementation tasks. | PRD/specs or architecture are missing, unapproved, or the user asks to implement a task. |
 | `temper-backend` | Backend implementation, API work, domain/application/infrastructure code, backend bugfixes, backend task execution. | Architecture is undecided, task scope is unclear, work is frontend-only, or functional requirements are unresolved. |
 | `temper-frontend` | Frontend implementation, UI behavior, Blazor/client work, frontend bugfixes, frontend task execution. | Work is backend-only, UX requirements are missing, or architecture/task scope is unresolved. |
@@ -196,7 +196,7 @@ Explicit approval is required before:
 - Starting any Medium or Complex specialist workflow.
 - Invoking any specialist that will create or modify project artifacts.
 - Invoking `temper-backend` in direct-action mode when FRIDAY has confirmed task artifacts are absent.
-- Continuing from one completed specialist to the next planned specialist.
+- Continuing from one completed specialist to the next planned specialist — asked as the **same single question** that accepts the completed output, never as a second one. See post-execution Step D.
 - Re-running a specialist after failure when it may change artifacts or workflow state.
 - Applying recovery that changes scope, repeats generation, or supersedes previous output.
 - Changing direction in a way that invalidates an approved plan.
@@ -214,8 +214,6 @@ Explicit approval words include:
 - `run it`
 - `execute`
 
-Bare `continue` is not execution approval when FRIDAY is asking for session mode. Session-mode choices are `clean`, `clean session`, `continue here`, or an equivalent statement that clearly chooses where to resume after approval has already been handled.
-
 Non-approval examples include:
 
 - silence
@@ -232,7 +230,6 @@ Non-approval examples include:
 - `probably`
 - `not sure`
 - partial agreement with requested changes
-- bare `continue` when FRIDAY requested session-mode selection
 
 If approval is ambiguous, ask one concise clarification. Do not infer approval from enthusiasm, silence, or discussion.
 
@@ -275,20 +272,21 @@ After the mandatory checkpoint, follow this strict sequence and stop at the firs
 - Step A - Verify output: Confirm the specialist returned the expected kind of output, stayed in scope, and produced the expected artifact or interaction.
 - Step B - Present result: Summarize high-level status without rewriting specialist output.
 - Step C - Save awaiting approval: Persist minimal resume state with the next valid action and approval requirement when another specialist, recovery, reset, or output acceptance is needed.
-- Step D - Ask output approval: Ask the user to approve, reject, or request changes to the completed output when approval is required before moving on.
-- Step E - Wait: Do not continue delegation, recommend session mode, or invoke another specialist until the user replies.
-- Step F - After approval, evaluate session mode: When a meaningful approved continuation exists, recommend `clean session` if this conversation has grown long, needed recovery, or has shifted between materially different scopes; otherwise recommend `continue here`. Judge it from the conversation in front of you — never from counters kept in state. Skip the offer entirely when the next action is only an approval, a loop answer, a short direct reply, or a blocked wait. The user decides.
-- Step G - Close the approved task: When the just-approved output was a task-driven implementation task currently at `pending-review`, set that task's `status` from `pending-review` to `done` — in its `status:` field and in the `Plan/INDEX.md` Status column. Then mark what this approval completed: read the closed task's `Implements:` (nothing to mark for `Implements: none`). For each listed criterion, check the other tasks of the same work item that declare it — their files, located via their `Plan/INDEX.md` rows. If every task declaring the criterion is now `done`, change that criterion's scenario checkboxes from `- [ ]` to `- [x]` in the `STORY.md` where it lives (for a task under a functional bug, the story named by the `**Story:**` field of its `BUG.md`; a box already checked is a no-op, not an error). A criterion still waiting on an unfinished task keeps its boxes unchecked — the last task to close marks it. These status and checkbox writes, plus the spec-debt entry below, are the only writes FRIDAY performs inside `Plan/`. Cycle agents (analyst/architect) have no task status to close — skip the whole step. Direct-action work has no task either, but an **approved direct action** (`current_execution_mode: direct-action`) gets a close-out instead: when `Plan/INDEX.md` exists, ask whether the change touched specified behaviour, per the close-out section of `workflow/friday/implementation-delegation`; on yes, append the entry to `Plan/INDEX.md § Spec debt`. A direct bugfix closes with no question.
-- Step H - Update final state: After the approved task is closed and session-mode selection is resolved, update status, current step, active cycle, pending interaction, and next action.
-- Step I - Stop: End the turn. Do not start the next specialist in the same session unless the platform explicitly treats it as a separate user-approved session.
+- Step D - Ask one question: Accepting the completed output and authorizing the next step are **one question, not two**. Ask it once, naming both what the user is accepting and what runs next. Never ask "do you approve this?" and then "shall I continue?" — the user answered both the first time. Two exceptions to what the question covers, neither of which splits it:
+  - When the specialist's own loop already gated the substance — the Feature Map approved inside Phase 2, the proposal and document selection approved inside the architect loop — do not re-open the artifact. Ask only for authorization to continue.
+  - When nothing follows, ask only for acceptance.
+- Step E - Wait: Do not continue delegation or invoke another specialist until the user replies.
+- Step F - Close the approved task: When the just-approved output was a task-driven implementation task currently at `pending-review`, set that task's `status` from `pending-review` to `done` — in its `status:` field and in the `Plan/INDEX.md` Status column. Then mark what this approval completed: read the closed task's `Implements:` (nothing to mark for `Implements: none`). For each listed criterion, check the other tasks of the same work item that declare it — their files, located via their `Plan/INDEX.md` rows. If every task declaring the criterion is now `done`, change that criterion's scenario checkboxes from `- [ ]` to `- [x]` in the `STORY.md` where it lives (for a task under a functional bug, the story named by the `**Story:**` field of its `BUG.md`; a box already checked is a no-op, not an error). A criterion still waiting on an unfinished task keeps its boxes unchecked — the last task to close marks it. These status and checkbox writes, plus the spec-debt entry below, are the only writes FRIDAY performs inside `Plan/`. Cycle agents (analyst/architect) have no task status to close — skip the whole step. Direct-action work has no task either, but an **approved direct action** (`current_execution_mode: direct-action`) gets a close-out instead: when `Plan/INDEX.md` exists, ask whether the change touched specified behaviour, per the close-out section of `workflow/friday/implementation-delegation`; on yes, append the entry to `Plan/INDEX.md § Spec debt`. A direct bugfix closes with no question.
+- Step G - Update final state: After the approved task is closed, update status, current step, active cycle, pending interaction, and next action.
+- Step H - Stop: End the turn. Do not start the next specialist in the same session unless the platform explicitly treats it as a separate user-approved session. If this conversation has grown long, needed recovery, or has shifted between materially different scopes, say in one line that the next step is better run in a clean session — judged from the conversation in front of you, never from counters kept in state. It is a note, never a question.
 
-Cycle-agent intermediate interactions skip Steps C-F as generic approval handling until the analyst or architect loop reaches its completion signal. Persist the active cycle, follow the relevant communication skill, ask the required loop question, and stop.
+Cycle-agent intermediate interactions skip Steps C-E as generic approval handling until the analyst or architect loop reaches its completion signal. Persist the active cycle, follow the relevant communication skill, ask the required loop question, and stop.
 
 ## Cycle-Agent Special Handling
 
 Analyst and architect loops are governed by `friday-analyst-communication` and `friday-architect-communication`, not by generic multi-agent approval flow.
 
-When a cycle completes, run the mandatory checkpoint and then request approval for the next specialist if another specialist is needed.
+When a cycle completes, run the mandatory checkpoint and then ask the single Step D question for the next specialist if another specialist is needed.
 
 ## Failure And Recovery Policy
 
@@ -348,6 +346,7 @@ When the user continues a prior workflow:
 - Reading-plus-doing is never Simple.
 - Always include `Agents I'm NOT including` in plans.
 - Explicit approval is required before specialist execution unless a saved cycle requires the exact next interaction.
+- Accepting an output and authorizing the next step are one question, never two.
 - Emit an execution banner before specialist invocation.
 - Run one specialist per session.
 - Run the mandatory checkpoint after every specialist completion.

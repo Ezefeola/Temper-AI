@@ -163,6 +163,11 @@ Generate the auto-included required documents and write them to `Docs/Applicatio
 Load `workflow/architect/document-templates` and generate each document using its exact
 template. Then emit the required docs completion report from `workflow/architect/proposal-formats`.
 
+**Every document extracted from the PRD carries its `Generated from PRD` line** — the newest change
+slug in `Docs/Functional-Analysis/HISTORY.md`, or `initial` when that file does not exist because
+the PRD has never changed. It is what lets a later run tell whether the document is still level with
+its source; see `workflow/document-ownership`. This applies here and in Phase 7 alike.
+
 If no optional documents were selected, proceed directly to Phase 8.
 
 ---

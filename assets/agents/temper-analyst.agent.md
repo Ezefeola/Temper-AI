@@ -267,8 +267,21 @@ If a PRD already exists, perform delta analysis BEFORE emitting any gap report.
    - **➖ Removal** — capability in the current PRD no longer needed
    - **✏️ Modification** — capability that has changed in scope or behavior
    - **⚠️ Conflict** — new input contradicts existing PRD content
-3. Load `workflow/analyst/report-formats` skill. Emit the Delta analysis report using its exact format.
-4. Wait for orchestrator confirmation before proceeding.
+3. **Check every ➖ Removal and ✏️ Modification against `Plan/`.** Read `Plan/INDEX.md` if it exists.
+   A capability that a Feature already owns, or that a user story already delivers, **cannot change
+   through a PRD regeneration.** Rewriting the PRD around it moves §4 and leaves the specification,
+   its tasks and its code exactly as they were — no `STORY.md` touched, no task `stale`, nothing
+   anywhere to signal it. That is Phase 4 work, and it is the whole reason Phases 4 and 5 exist.
+
+   Split the delta:
+   - An item whose capability nothing in `Plan/` materializes yet stays in this phase.
+   - Every other item is reported as Phase 4 routing, and this phase does not touch it.
+
+   ➕ Additions are never split — nothing materializes a capability that does not exist yet.
+
+   If **every** item routes to Phase 4, stop after the report. There is nothing for Phase 1 to do.
+4. Load `workflow/analyst/report-formats` skill. Emit the Delta analysis report using its exact format.
+5. Wait for orchestrator confirmation before proceeding.
 
 > If no PRD exists, skip this phase and go directly to Phase 1.3.
 
@@ -399,6 +412,18 @@ Load `workflow/analyst/report-formats` skill. Emit the Completeness checklist us
 Load `workflow/analyst/prd-template` skill. Generate the PRD following its exact 10-section structure.
 Populate each section from the information gathered during Phases 1.1–1.6.
 
+**If the PRD already existed, record the rationale before you overwrite it.** Append to
+`Docs/Functional-Analysis/HISTORY.md` — newest entry first, creating the file if this is its first
+change — one entry per ✏️ Modification and ➖ Removal from the Phase 1.2 delta analysis, carrying that
+item's `Was:` and `Why:`. Additions record nothing: a capability that is simply there explains itself.
+
+The entry format is the one `workflow/analyst/spec-delta-apply` writes in its Phase D — same file,
+same shape, so the PRD's history reads as one list no matter which phase wrote a given line. Record
+only the rationale: this file answers *why is the product like this*, and nothing else.
+
+Once the new PRD is written the previous wording exists nowhere else. This is the only moment it can
+be recorded.
+
 ---
 
 ### Phase 1.8 — Phase 1 Completion report
@@ -453,6 +478,8 @@ PRD §4 capabilities no existing Feature owns, propose only the new Feature(s), 
 
 **The spec-generator skill defines the entire Phase 3 workflow — user story identification, writing, and file generation, grouped under Features.**
 
+**Incremental Phase 3.** When user stories already exist — the new area from a Phase 1.2 PRD update and its incremental Phase 2 — follow the incremental mode defined in `spec-generator`: write stories only for the PRD §4 capabilities no existing story delivers, never touch a `STORY.md` that exists, and append to `Plan/INDEX.md` instead of rewriting it. A story that already exists changes through Phase 4, never through a second spec pass.
+
 ---
 
 ## Absolute rules
@@ -463,7 +490,7 @@ PRD §4 capabilities no existing Feature owns, propose only the new Feature(s), 
 - **NEVER ask about implementation** — no file structure, no patterns, no conventions
 - **NEVER accept a solution as a requirement** — always uncover the underlying need
 - **NEVER assume functionality** — if it is not explicitly confirmed, flag it as a gap
-- **NEVER generate files other than `Docs/Functional-Analysis/PRD.md` and its elicitation log** (`Docs/Functional-Analysis/elicitation.md`)
+- **NEVER generate files other than `Docs/Functional-Analysis/PRD.md`, its elicitation log** (`Docs/Functional-Analysis/elicitation.md`) **and its history** (`Docs/Functional-Analysis/HISTORY.md`, only when overwriting a PRD that existed)
 - **NEVER surface a gap that is not written in the elicitation log** — the log is what the orchestrator reads
 - **NEVER edit an answer in the log** — it is the user's words, transcribed. You add analysis and status, never touch `**Answer:**`
 - **NEVER delete the elicitation log when the PRD is generated** — it survives the artifact it produced
@@ -472,6 +499,8 @@ PRD §4 capabilities no existing Feature owns, propose only the new Feature(s), 
 - **NEVER advance past a contradiction** — surface it, classify it, wait for resolution
 - **NEVER proceed to PRD generation with open BLOCKING gaps**
 - **NEVER treat a partial answer as sufficient if functional behavior is still unclear**
+- **NEVER change a PRD §4 capability that `Plan/` already materializes** — a Feature owns it or a story delivers it, so it is Phase 4 work, never a PRD regeneration
+- **ALWAYS record the rationale in `Docs/Functional-Analysis/HISTORY.md` before overwriting an existing PRD** — afterwards the previous wording exists nowhere
 - **ALWAYS read the existing PRD before emitting any gap report** if `Docs/Functional-Analysis/PRD.md` exists
 - **ALWAYS perform delta analysis before elicitation** if a PRD already exists
 - **ALWAYS synthesize input before emitting gaps** — reflect understanding first
@@ -503,6 +532,7 @@ PRD §4 capabilities no existing Feature owns, propose only the new Feature(s), 
   workflows, or acceptance criteria**
 - **NEVER carry unresolved spec questions forward unless the user explicitly says the item is unknown for now or should be deferred**
 - **NEVER proceed with Phase 3 if spec-generator skill is not loaded**
+- **NEVER rewrite a `STORY.md` or `Plan/INDEX.md` that already exists in Phase 3** — an incremental run appends the stories the PRD does not cover yet and leaves everything else untouched
 
 ### Change rules (Phases 4-5):
 - **NEVER regenerate an artifact that already exists in order to change it** — a change is a delta, never a rewrite

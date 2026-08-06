@@ -52,6 +52,51 @@ wrong.
 The rule is symmetric. It binds the architect as much as the docs agent — neither may absorb the
 other's content "for completeness".
 
+## When a document's source moves — the `Generated from PRD` line
+
+Four documents in the table are extracted **from the PRD** — and from nothing else:
+
+| Document | Producer |
+|---|---|
+| `Docs/Application/Domain/DDD-Vocabulary.md` | `temper-architect` |
+| `Docs/Application/Domain/domain-model.md` | `temper-architect` |
+| `Docs/Application/System/system-architecture.md` | `temper-architect` |
+| `Docs/SYSTEM.md` | `temper-docs` |
+
+**The architect never reads specs** — `ddd/documents` states it as its extraction rule, and the docs
+agent works the same way. So a change to a criterion, however large, does not move these documents:
+criteria live below PRD §4 granularity and were never in them. What moves them is **the PRD moving**
+— a Phase 5 change carrying a PRD §4 delta, or a Phase 1.2 regeneration.
+
+Each of the four carries the change it was generated from, directly under its title:
+
+```markdown
+**Generated from PRD:** product-discounts · 2026-08-14
+```
+
+`initial` instead of a slug means the PRD had not changed yet when the document was written. A
+document with no such line at all was written before this convention — treat it as `initial`.
+
+That line is the whole mechanism. **A document is behind when its line names something older than
+the newest entry of `Docs/Functional-Analysis/HISTORY.md`**, which records every PRD move. Nothing
+is queued, nothing is tracked, and nothing can drift out of sync with reality: the answer is derived
+from two files that already exist, at the moment someone asks.
+
+**Deciding whether a PRD change actually changes a document is the producer's judgment, not a
+mechanical mapping.** A removed capability that no entity ever backed leaves `domain-model.md`
+exactly right; a new capability naming a new concept moves both domain documents. Only the agent
+that owns the document and can read it is in a position to tell — which is why the architect has a
+mode for it (`workflow/architect/document-update-workflow`) instead of a queue telling it what to
+think.
+
+**Finding a document still correct is a complete outcome.** Its `Generated from PRD` line still
+advances to the current change: it *is* synced through it, having been checked against it.
+
+The rest of the table never carries the line, because the PRD is not their source:
+`Docs/ARCHITECTURE.md` is a developer guide (conventions, testing, deployment), the stack contracts
+answer to the proposal, `Docs/API.md` derives from built code and has its own trigger below, and an
+`architecture-decision.md` records a decision at a moment — it is superseded, never outdated.
+
 ## `Docs/API.md` is one document, and the architect writes it
 
 It is the only endpoint reference in the project, and it has three readers with different needs:

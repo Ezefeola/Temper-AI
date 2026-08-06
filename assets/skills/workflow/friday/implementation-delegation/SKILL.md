@@ -128,7 +128,44 @@ A bug or a refactor can be handled two ways, and **the user picks**:
 | **Work item** | Delegate to `temper-tasks`, which creates the `BUG.md` or `REFACTOR.md` and its tasks. Implementation happens later, task-driven, like any other work |
 
 Present both and ask. Do not pick for the user, and **never infer the path from how big the work
-looks** — an estimate is exactly the wrong basis for this decision.
+looks** — an estimate is exactly the wrong basis for this decision. **For a bug, one question comes
+before the fork** — see below. The two paths are the same either way.
+
+### For a bug, the path question carries the triage
+
+**A bug is the code failing to do something the specification already requires.** When no criterion
+describes the behaviour the user is asking for, it is not a bug: it is behaviour nobody ever
+specified, and delivering it as a fix puts code in the system with no criterion behind it —
+invisible to test coverage, to review traceability, and to every future specification change.
+
+`temper-tasks` runs exactly this triage on the work-item path (`workflow/bug-refactor-items`, third
+row). **The direct path never reaches an agent that reads criteria**, so on that path the triage
+never happens at all — and the direct-action close-out deliberately does not ask about spec debt for
+a bugfix, because a bugfix is assumed to restore the specification. Nothing validates that
+assumption. So the question is asked *before* the fork, and the user answers it: FRIDAY does not
+read `STORY.md` files, and an implementation agent in direct mode is handed no criteria to check
+against.
+
+Ask it as part of the same question — one turn, not two — whenever `Plan/INDEX.md` exists:
+
+```text
+Before I route this: is this the system failing to do something the specification already
+requires, or behaviour that was never specified?
+
+• It's specified and broken — then how do you want it handled?
+    · Fix it directly — I delegate it now, no task file, nothing tracked in Plan/.
+    · Track it as a work item — temper-tasks writes it up with its own tasks, and it
+      moves through the normal review flow.
+• It was never specified — then it isn't a bug: it goes to the analyst as a change proposal,
+  and the specification moves before any code does.
+```
+
+If the answer is *never specified*, **neither path applies**: route to `temper-analyst` Phase 4 and
+delegate nothing to an implementation agent in this turn.
+
+Skip the triage when `Plan/INDEX.md` does not exist — there is no specification to fail against yet —
+and skip it for a refactor, which changes no behaviour by definition and so has nothing for a
+criterion to cover. Both cases ask only the plain path question:
 
 ```text
 This can go two ways:
@@ -145,7 +182,9 @@ goes to `temper-tasks` and nothing is delegated to an implementation agent in th
 
 If `temper-tasks` reports back that the request is **not** a bug — a functional problem no criterion
 covers — route it to the analyst as it says, and do not fall back to a direct bugfix. That fallback
-is what puts unspecified behaviour into the code.
+is what puts unspecified behaviour into the code. The triage above asks the user the same question
+earlier; `temper-tasks` still runs it against the actual criteria, and its answer wins over the
+user's when the two disagree.
 
 ## Bugfix Contract
 
@@ -222,7 +261,8 @@ user named it — never guess which story covers the area.
 Rules:
 
 - Skip the question entirely for direct bugfixes, for cycle agents, and when `Plan/INDEX.md` does
-  not exist — a project with no specification has no spec debt.
+  not exist — a project with no specification has no spec debt. A bugfix restores behaviour the
+  specification already requires; the triage at the fork is what makes that true instead of assumed.
 - "No" writes nothing. Never record debt the user did not confirm.
 - FRIDAY only ever **appends** here. Entries are cleared by `spec-delta-apply` when a change whose
   registration says `Settles spec debt:` is applied — never by FRIDAY, never at close.
@@ -310,6 +350,7 @@ implementation task follows in a later session, per the one-agent rule.
 - For task-file execution, the prompt is exactly `Implement task [task-id]: [title] ([work item type] [work item id], [category])`.
 - For approved backend direct action without task artifacts, the prompt starts with `Approved direct action:` and stays in plain behavioral language.
 - For bugfixes, the prompt stays in behavioral domain language.
+- If this is a bugfix and `Plan/INDEX.md` exists, the triage question was asked and the user answered that the behaviour is specified and broken. An unspecified behaviour is analyst work, never a bugfix prompt.
 - No file paths, skill names, or internal instructions are included.
 - No acceptance criteria, class names, DTO names, or layer guidance are included.
 - If this is recovery, the prompt tells the agent to continue from existing work.
