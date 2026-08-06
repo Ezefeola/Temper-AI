@@ -163,10 +163,37 @@ first change. The history file sits beside the artifact:
 > Why: [the Why: line from the delta]
 ```
 
-Record only `MODIFIED` and `REMOVED` — an `ADDED` criterion explains itself, and its rationale
-belongs to the change that introduced it, not to the story's history. Record only the rationale:
-never the affected tasks, never what the code did. This file answers *why is the system like this*
-and nothing else.
+In a story's, Feature's or `Plan/`'s history, record only `MODIFIED` and `REMOVED` — an `ADDED`
+criterion explains itself, and its rationale belongs to the change that introduced it, not to the
+story's history. Record only the rationale: never the affected tasks, never what the code did. Those
+files answer *why is the system like this* and nothing else.
+
+**The PRD's history is the exception, and it is not optional — see immediately below.**
+
+#### `Docs/Functional-Analysis/HISTORY.md` records additions too — it has a second reader
+
+The PRD's history is the one file in that table with a reader other than a human asking *why*:
+`workflow/architect/document-update-workflow` reads it to find what moved the PRD since each
+PRD-derived document was last generated. **A change it cannot see is a document it will report as
+current while it is behind.**
+
+So a `## [YYYY-MM-DD] · [change-slug]` header goes in for **every** change that touched PRD §4,
+including one that only added capabilities, and additions are listed under it:
+
+```markdown
+## [YYYY-MM-DD] · [change-slug]
+
+**Added** `[capability]`
+```
+
+An `**Added**` entry carries no `> Why:` — the rule that an addition explains itself still holds,
+and inventing a rationale for it would be noise. It is there as the record that the PRD moved and
+what it gained, which is exactly what the update pass needs to judge whether a document moved with
+it.
+
+This applies **only** to `Docs/Functional-Analysis/HISTORY.md`. A story's or Feature's history has
+no second reader — nothing derives staleness from it — so there the rule above stands unchanged and
+an added criterion records nothing.
 
 When creating a `STORY.md`'s first `HISTORY.md`, add the reference line to the story header if it is
 not already there:
@@ -338,7 +365,10 @@ Re-read what you wrote and confirm:
    agent redo the whole task.
 6. No task is `obsolete` while any criterion in its `Implements:` survives, and every `stale` block
    ends with the "every other criterion is unchanged" line.
-7. Every `HISTORY.md` you wrote has a `Why:` for each `MODIFIED` and `REMOVED` entry.
+7. Every `HISTORY.md` you wrote has a `Why:` for each `MODIFIED` and `REMOVED` entry. If the change
+   touched PRD §4, `Docs/Functional-Analysis/HISTORY.md` carries an entry for this change-slug —
+   **including when the change only added capabilities.** Without it the update pass cannot see that
+   the PRD moved.
 8. Every `## Reconciliation` entry of every delta now appears under `Plan/INDEX.md § Pending
    reconciliation`, naming the same criterion. Nothing was dropped.
 9. No `Changes/` folder of this change survives, and `§ Pending changes` no longer lists it. Every
@@ -420,6 +450,7 @@ that the `Changes/` folders were kept so the application can be retried. **Never
 - **ALWAYS replace a `MODIFIED` criterion whole**, matching on the header slug.
 - **NEVER alter a criterion the delta did not name.**
 - **NEVER copy `Was:` / `Why:` into the specification** — they belong to `HISTORY.md`.
+- **ALWAYS write an entry in `Docs/Functional-Analysis/HISTORY.md` for every change that touched PRD §4**, additions included. It is the only file the architect's Document Update mode can read to learn the PRD moved; a change missing from it makes every PRD-derived document look current.
 - **ALWAYS capture the previous statement of every `MODIFIED` and `REMOVED` criterion before Phase C overwrites it** — it is the only moment it exists.
 - **ALWAYS write the `Stale since:` / `Obsolete since:` block on every task you mark**, with one entry per criterion that changed and that criterion's previous statement. A status without it tells the next agent nothing about what to remove — or how much of the task is even in play.
 - **NEVER mark a task `obsolete` while any of its criteria survive** — that is `stale`. `obsolete` is only for a task left with nothing to implement.

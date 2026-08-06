@@ -412,14 +412,28 @@ Load `workflow/analyst/report-formats` skill. Emit the Completeness checklist us
 Load `workflow/analyst/prd-template` skill. Generate the PRD following its exact 10-section structure.
 Populate each section from the information gathered during Phases 1.1–1.6.
 
-**If the PRD already existed, record the rationale before you overwrite it.** Append to
+**If the PRD already existed, record the change before you overwrite it.** Append to
 `Docs/Functional-Analysis/HISTORY.md` — newest entry first, creating the file if this is its first
-change — one entry per ✏️ Modification and ➖ Removal from the Phase 1.2 delta analysis, carrying that
-item's `Was:` and `Why:`. Additions record nothing: a capability that is simply there explains itself.
+change — one `## [YYYY-MM-DD] · [change-slug]` header for this regeneration, with one entry per
+➕ Addition, ✏️ Modification and ➖ Removal from the Phase 1.2 delta analysis. Modifications and
+removals carry that item's `Was:` and `Why:`; **an addition carries neither** — a capability that is
+simply there explains itself.
 
 The entry format is the one `workflow/analyst/spec-delta-apply` writes in its Phase D — same file,
-same shape, so the PRD's history reads as one list no matter which phase wrote a given line. Record
-only the rationale: this file answers *why is the product like this*, and nothing else.
+same shape, so the PRD's history reads as one list no matter which phase wrote a given line.
+
+**Name the regeneration with a descriptive kebab-case slug**, by the identifier rules in
+`workflow/criterion-format`, saying what this update brought in (`supplier-returns`,
+`multi-warehouse-stock`). A Phase 4 change gets its slug from `workflow/analyst/spec-delta`; a
+Phase 1.2 regeneration has no slug until you give it one, and every document generated afterwards
+carries it in its `Generated from PRD` line. It must not repeat a slug already in the file — a
+duplicate makes every reference to either one ambiguous.
+
+**Additions are recorded here even though they have no rationale**, and that is the one place this
+file departs from *why is the product like this*. `workflow/architect/document-update-workflow` reads
+it to learn what moved the PRD since each PRD-derived document was generated, and a whole new Feature
+area — the most common reason Phase 1.2 runs at all — is nothing but additions. Omitting them makes
+the domain documents look level with a PRD that grew an entire area underneath them.
 
 Once the new PRD is written the previous wording exists nowhere else. This is the only moment it can
 be recorded.
@@ -500,7 +514,7 @@ PRD §4 capabilities no existing Feature owns, propose only the new Feature(s), 
 - **NEVER proceed to PRD generation with open BLOCKING gaps**
 - **NEVER treat a partial answer as sufficient if functional behavior is still unclear**
 - **NEVER change a PRD §4 capability that `Plan/` already materializes** — a Feature owns it or a story delivers it, so it is Phase 4 work, never a PRD regeneration
-- **ALWAYS record the rationale in `Docs/Functional-Analysis/HISTORY.md` before overwriting an existing PRD** — afterwards the previous wording exists nowhere
+- **ALWAYS record the change in `Docs/Functional-Analysis/HISTORY.md` before overwriting an existing PRD** — afterwards the previous wording exists nowhere. One entry per ➕ Addition, ✏️ Modification and ➖ Removal, under one dated header naming the regeneration's slug. Additions are recorded here and nowhere else, because the architect's Document Update mode reads this file to learn the PRD moved
 - **ALWAYS read the existing PRD before emitting any gap report** if `Docs/Functional-Analysis/PRD.md` exists
 - **ALWAYS perform delta analysis before elicitation** if a PRD already exists
 - **ALWAYS synthesize input before emitting gaps** — reflect understanding first

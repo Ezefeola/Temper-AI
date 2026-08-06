@@ -300,13 +300,17 @@ Summary:
 
 Output:
   Docs/Functional-Analysis/PRD.md — version [YYYYMMDD-HHMM] — sections 10/10 complete
-  Docs/Functional-Analysis/HISTORY.md — [N] entries added (omit when the PRD was new)
+  Docs/Functional-Analysis/HISTORY.md — [change-slug] · [N] entries added (omit when the PRD was new)
 
 ⚠️ Scope rule: Only the capabilities in Section 4 of the PRD will be implemented.
    Anything not listed is OUT OF SCOPE for this version.
 
 🔀 Still to route — Phase 4, not covered by this run ([N]):
   - [capability] — [Feature or story that materializes it] · [modified | removed]
+
+Next:
+• PRD §4 moved — the documents derived from it are now behind → temper-architect (Document Update)
+  (omit this line when the PRD was new — nothing was generated from it yet)
 
 → Awaiting user approval for PRD.
 → After PRD approval, Phase 2 (Feature decomposition) will be invoked with clean context.
@@ -318,6 +322,12 @@ Do not emit this completion report if any materially relevant functional ambigui
 that produced it was several turns and possibly several sessions ago, and it is the only place those
 items were ever written down. A change the user asked for and nobody carried forward is
 indistinguishable from a change nobody asked for. Omit the block when nothing routed.
+
+**The `Next:` line is the same one `workflow/analyst/spec-delta-apply` emits at the end of a Phase 5
+application, and it is here for the same reason.** Both phases move PRD §4; both leave every
+document generated from the PRD behind it. A Phase 1.2 regeneration usually moves them *more* — it
+is how a whole new Feature area enters — so this is the one report where the user is told. It names
+available work, never a gate: the documents block nothing, and "later" is a complete answer.
 
 ---
 

@@ -124,6 +124,25 @@ the log, or put a user answer in `friday-state.json`.
 
 Exit condition: Phase 1 ends only when the analyst's resolution output shows zero blocking gaps and the analyst emits its Phase 1 completion report.
 
+### After a PRD that already existed is regenerated
+
+When the Phase 1 completion report names a `Docs/Functional-Analysis/HISTORY.md` entry, the PRD was
+rewritten rather than created, and **the documents derived from it are now behind it** — exactly as
+after a Phase 5 change that carried a PRD delta.
+
+| Report item | FRIDAY's next step |
+|---|---|
+| `HISTORY.md` — a change-slug and its entries | Name `temper-architect` in Document Update mode as available work, alongside Phase 2. It reads the PRD history and decides for itself which of its documents the change actually moved. Never a gate, and never a document FRIDAY picks |
+
+Two rules, both the same as the Phase 5 case:
+
+- **It does not block Phase 2.** Feature decomposition reads the PRD, not the documents derived from
+  it. Offer both and let the user order them; accept "later" as complete and do not re-offer.
+- **Skip the offer when none of those documents exists yet** — a greenfield project that never
+  reached architecture has nothing to reconcile.
+
+Load `workflow/friday/architect-communication` for the Document Update delegation itself.
+
 ## Phase 2 Feature-Map Contract
 
 Phase 2 is NOT a gap/ambiguity queue. It is a proposal-approval loop.

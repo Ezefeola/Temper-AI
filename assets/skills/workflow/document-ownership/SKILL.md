@@ -78,9 +78,21 @@ Each of the four carries the change it was generated from, directly under its ti
 document with no such line at all was written before this convention — treat it as `initial`.
 
 That line is the whole mechanism. **A document is behind when its line names something older than
-the newest entry of `Docs/Functional-Analysis/HISTORY.md`**, which records every PRD move. Nothing
-is queued, nothing is tracked, and nothing can drift out of sync with reality: the answer is derived
-from two files that already exist, at the moment someone asks.
+the newest entry of `Docs/Functional-Analysis/HISTORY.md`.** Nothing is queued, nothing is tracked,
+and nothing can drift out of sync with reality: the answer is derived from two files that already
+exist, at the moment someone asks.
+
+**This rests entirely on that history recording every move of PRD §4** — both the two phases that
+write it, Phase 1.2 regeneration and Phase 5 application, and every kind of item, *including pure
+additions that have no rationale to record*. It is the one place the PRD's history is not only about
+*why the product is like this*, and it is written down in both writers
+(`temper-analyst` Phase 1.7, `workflow/analyst/spec-delta-apply` Phase D) because it is the kind of
+rule that looks like an inconsistency and invites being tidied away.
+
+A change absent from that file is a change this mechanism cannot see: every document keeps a line
+that still looks current, the update pass reports nothing to do, and the drift is invisible on both
+sides. Whole new Feature areas — the most common reason the PRD is regenerated at all — are nothing
+but additions, so leaving them out would blind the mechanism exactly where the documents move most.
 
 **Deciding whether a PRD change actually changes a document is the producer's judgment, not a
 mechanical mapping.** A removed capability that no entity ever backed leaves `domain-model.md`

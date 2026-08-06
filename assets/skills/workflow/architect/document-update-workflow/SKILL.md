@@ -56,9 +56,13 @@ boundary below.
 ### Phase 2-D.1 — Establish what moved
 
 1. Read `Docs/Functional-Analysis/PRD.md` — your source, as always.
-2. Read `Docs/Functional-Analysis/HISTORY.md`. It is newest-first, one entry per PRD change, with
-   the `Was:` and `Why:` of every capability that was modified or removed. **This file is what tells
-   you what actually happened**, and it is written for exactly this reading.
+2. Read `Docs/Functional-Analysis/HISTORY.md`. It is newest-first, one dated `## [date] · [slug]`
+   header per PRD change — from either writer, a Phase 5 application or a Phase 1.2 regeneration —
+   listing every capability the change **added**, **modified** or **removed**. Modifications and
+   removals carry `Was:` and `Why:`; **an addition carries neither, and is no less a change to you**
+   — a capability that simply appeared needs no justification but may well have brought a concept
+   your domain documents do not name. **This file is what tells you what actually happened**, and it
+   is written for exactly this reading.
 3. For each document you own that **exists on disk**, read its `**Generated from PRD:**` line. No
    line, or `initial`, means it has never been reconciled — every history entry applies to it.
 4. Collect, per document, the history entries newer than its line. That is its pending set.
